@@ -1,4 +1,7 @@
-﻿using Aurelyn.Portal.Models.Common;
+﻿using Aurelyn.App.Attributes;
+using Aurelyn.Portal.Constants;
+using Aurelyn.Portal.Models.Common;
+using Aurelyn.Portal.Models.PermissionViewModel;
 using Aurelyn.Portal.Service.RolesPermissions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,19 +26,22 @@ namespace Aurelyn.App.Controllers
 
         #region Index
         [HttpGet]
+        [HasPermission(PermissionConstants.RolesPermissions.View)]
         public IActionResult Index()
         {
-            return PartialView("_RolesPermissions");
+            return View();
         }
         #endregion
 
         #region GetRolesPermissions GET
         [HttpGet]
+        [HasPermission(PermissionConstants.RolesPermissions.View)]
         public async Task<IActionResult> GetRolesPermissions(RoleSortWithPageParameters parameters)
         {
+            var roles = new RolesPermissionsViewModelList();
             try
             {
-                var roles = await _rolesPermissionService.GetRolesPermissionsAsync(parameters);
+                roles = await _rolesPermissionService.GetRolesPermissionsAsync(parameters);
 
                 if (roles == null) 
                 {
