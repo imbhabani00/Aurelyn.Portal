@@ -1,6 +1,5 @@
 ﻿using Aurelyn.Portal.Constants;
 using Aurelyn.Portal.Models.Common;
-using Aurelyn.Portal.Models.Permission;
 using Newtonsoft.Json;
 
 namespace ShopEase.WebApp.Helpers
@@ -58,41 +57,48 @@ namespace ShopEase.WebApp.Helpers
         #endregion
 
         #region Permissions
-        public static void SetPermissions(ISession session, List<PermissionModel> permissions)
-            => session.SetString(SessionConstants.Permissions,
-                JsonConvert.SerializeObject(permissions ?? new List<PermissionModel>()));
+        public static void SetPermissions(
+            ISession session,
+            List<UserPermissionModel> permissions)
+        {
+            var permissionCodes = permissions?
+                .Select(x => x.PermissionCode)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList() ?? new List<string>();
 
-        public static List<PermissionModel> GetPermissions(ISession session)
+            session.SetString(
+                SessionConstants.Permissions,
+                JsonConvert.SerializeObject(permissionCodes));
+        }
+
+        public static HashSet<string> GetPermissions(ISession session)
         {
             var json = session.GetString(SessionConstants.Permissions);
-            if (string.IsNullOrEmpty(json)) return new List<PermissionModel>();
-            return JsonConvert.DeserializeObject<List<PermissionModel>>(json)
-                   ?? new List<PermissionModel>();
+
+            if (string.IsNullOrWhiteSpace(json))
+                return new HashSet<string>(
+                    StringComparer.OrdinalIgnoreCase);
+
+            var permissions =
+                JsonConvert.DeserializeObject<List<string>>(json)
+                ?? new List<string>();
+
+            return new HashSet<string>(
+                permissions,
+                StringComparer.OrdinalIgnoreCase);
         }
 
-        public static bool HasPermission(ISession session, string flatPermissionKey)
+        public static bool HasPermission(
+            ISession session,
+            string permissionCode)
         {
-            if (!PermissionMap.Map.TryGetValue(flatPermissionKey, out var mapping))
+            if (string.IsNullOrWhiteSpace(permissionCode))
                 return false;
 
-            var permissions = GetPermissions(session);
-            var module = permissions.FirstOrDefault(p =>
-                p.ModuleCode.Equals(mapping.ModuleCode, StringComparison.OrdinalIgnoreCase));
-
-            if (module == null) return false;
-
-            return mapping.Selector(module);
+            return GetPermissions(session).Contains(permissionCode);
         }
 
-        public static PermissionViewModel BuildPermissionViewModel(ISession session)
-        {
-            var vm = new PermissionViewModel();
-            foreach (var key in PermissionMap.Map.Keys)
-            {
-                vm.Permissions[key] = HasPermission(session, key);
-            }
-            return vm;
-        }
         #endregion
 
         #region Clear

@@ -14,22 +14,18 @@
         public int PermissionId { get; set; }
         public DateTime CreatedDate { get; set; }
     }
+
     public class PermissionAssignViewModel
     {
         public int RoleId { get; set; }
         public string RoleName { get; set; } = string.Empty;
         public List<PermissionModel> Permissions { get; set; } = new();
-        public int TotalCount { get; set; }
 
+        public int TotalCount { get; set; }
     }
-    public class SavePermissionsRequest
+
+    public class UserPermissionModel
     {
-        public int RoleId { get; set; }
-        public int ModuleId { get; set; }
-        public bool CanView { get; set; }
-        public bool CanAdd { get; set; }
-        public bool CanEdit { get; set; }
-        public bool CanDelete { get; set; }
-        public bool CanInactive { get; set; }
+        public string PermissionCode { get; set; }
     }
 }

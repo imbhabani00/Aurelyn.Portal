@@ -1,0 +1,44 @@
+﻿@{
+    ViewBag.Title = "Roles & Permissions";
+    ViewData["ActiveMenu"] = "Roles";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/list-module.css" asp-append-version="true" />
+}
+
+<div class="lm-header">
+    <div>
+        <h2>Roles &amp; Permissions</h2>
+        <p>Create roles and control what each one can access.</p>
+    </div>
+
+    <a asp-controller="RolesPermission" asp-action="Create" class="lm-btn-primary">
+        <i class="bi bi-plus-lg"></i> Add role
+    </a>
+</div>
+
+<div class="lm-card">
+
+    <div class="lm-toolbar">
+        <div class="lm-search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+            <input type="search"
+                   id="rolesSearchInput"
+                   placeholder="Search by role name or description"
+                   aria-label="Search roles"
+                   autocomplete="off" />
+        </div>
+    </div>
+
+    <div id="rolesPermissionsList"></div>
+</div>
+
+<input type="hidden" id="hdn_RoleSortParameter" value="RoleName" />
+<input type="hidden" id="hdn_RoleSortDirection" value="ASC" />
+<input type="hidden" id="hdn_RolePage" value="1" />
+<input type="hidden" id="hdn_RolePageSize" value="" />
+
+@section Scripts {
+    <script src="~/js/roles/index.js" asp-append-version="true"></script>
+}

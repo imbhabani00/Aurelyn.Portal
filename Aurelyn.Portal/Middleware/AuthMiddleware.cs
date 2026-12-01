@@ -1,11 +1,11 @@
 ﻿
-using Aurelyn.Portal.Configurations;
 using Aurelyn.Portal.Constants;
+using Aurelyn.Portal.Helper;
 using Aurelyn.Portal.Models.Account;
-using Aurelyn.Portal.Models.Common;
+using Aurelyn.Portal.Service.Account;
+using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using System.IdentityModel.Tokens.Jwt;
-using System.Text;
 
 namespace Aurelyn.Portal.Middleware
 {
@@ -13,6 +13,9 @@ namespace Aurelyn.Portal.Middleware
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<AuthMiddleware> _logger;
+
+        // Refresh 1 minute before access token expiry.
+        private const int RefreshBeforeExpiryMinutes = 1;
 
         public AuthMiddleware(
             RequestDelegate next,
@@ -24,25 +27,15 @@ namespace Aurelyn.Portal.Middleware
 
         public async Task InvokeAsync(
             HttpContext context,
-            IHttpClientFactory httpClientFactory,
-            AppSettings appSettings)
+            IAccountService accountService)
         {
             var path = context.Request.Path.Value?.ToLowerInvariant();
 
             _logger.LogInformation(
                 "AuthMiddleware HIT: {Path}", path);
 
-            // Public routes
-            if (path == null ||
-                path.Contains(RouteConstants.Login.ToLowerInvariant()) ||
-                path.Contains(RouteConstants.Logout.ToLowerInvariant()) ||
-                path.Contains(RouteConstants.Register.ToLowerInvariant()) ||
-                path.Contains(RouteConstants.VerifyOtp.ToLowerInvariant()) ||
-                path.Contains(RouteConstants.ResendOtp.ToLowerInvariant()) ||
-                path.Contains(RouteConstants.ForgotPassword.ToLowerInvariant()) ||
-                path.Contains(RouteConstants.ResetPassword.ToLowerInvariant()) ||
-                path.StartsWith("/error") ||
-                path.Contains("/account/sendresetcode"))
+            // Allow public routes without authentication.
+            if (IsPublicRoute(path))
             {
                 await _next(context);
                 return;
@@ -54,77 +47,156 @@ namespace Aurelyn.Portal.Middleware
             var refreshToken = context.Session.GetString(
                 SessionConstants.RefreshToken);
 
-            // Access token missing
-            if (string.IsNullOrEmpty(accessToken))
+            // Access token is missing.
+            if (string.IsNullOrWhiteSpace(accessToken))
             {
-                _logger.LogWarning(
-                    "Access token missing for {Path}", path);
-
                 await HandleUnauthorized(context);
                 return;
             }
 
-            // Check expiry
+            // Refresh the access token if expired or expiring soon.
             if (IsTokenExpiredOrExpiring(accessToken))
             {
-                if (!string.IsNullOrEmpty(refreshToken))
+                if (string.IsNullOrWhiteSpace(refreshToken))
                 {
-                    var refreshed = await RefreshTokenAsync(
-                        httpClientFactory,
-                        appSettings,
+                    _logger.LogWarning(
+                        "Refresh token is missing.");
+
+                    context.Session.Clear();
+                    CookieHelper.DeleteRefreshTokenCookie(
+                        context.Response);
+
+                    await HandleUnauthorized(context);
+                    return;
+                }
+
+                try
+                {
+                    var result = await accountService.RefreshTokenAsync(
                         accessToken,
                         refreshToken);
 
-                    if (refreshed != null &&
-                        !string.IsNullOrWhiteSpace(refreshed.AccessToken))
-                    {
-                        context.Session.SetString(
-                            SessionConstants.AccessToken,
-                            refreshed.AccessToken);
-
-                        if (!string.IsNullOrWhiteSpace(
-                            refreshed.RefreshToken))
-                        {
-                            context.Session.SetString(
-                                SessionConstants.RefreshToken,
-                                refreshed.RefreshToken);
-                        }
-
-                        _logger.LogInformation(
-                            "AuthMiddleware: Token refreshed successfully.");
-                    }
-                    else
+                    if (result?.Status != true ||
+                        result.Response == null)
                     {
                         _logger.LogWarning(
-                            "Token refresh failed for {Path}", path);
+                            "Refresh token API failed.");
 
                         context.Session.Clear();
+                        CookieHelper.DeleteRefreshTokenCookie(
+                            context.Response);
 
                         await HandleUnauthorized(context);
                         return;
                     }
+
+                    var token = JsonConvert.DeserializeObject<TokenResponseModel>(
+                        result.Response.ToString()!);
+
+                    if (token == null ||
+                        string.IsNullOrWhiteSpace(token.AccessToken))
+                    {
+                        _logger.LogWarning(
+                            "Refresh API returned an invalid access token.");
+
+                        context.Session.Clear();
+                        CookieHelper.DeleteRefreshTokenCookie(
+                            context.Response);
+
+                        await HandleUnauthorized(context);
+                        return;
+                    }
+
+                    // Save the new access token in Session.
+                    context.Session.SetString(
+                        SessionConstants.AccessToken,
+                        token.AccessToken);
+
+                    // Save the new refresh token if the API rotated it.
+                    if (!string.IsNullOrWhiteSpace(token.RefreshToken))
+                    {
+                        context.Session.SetString(
+                            SessionConstants.RefreshToken,
+                            token.RefreshToken);
+
+                        CookieHelper.SetRefreshTokenCookie(
+                            context.Response,
+                            token.RefreshToken,
+                            7);
+                    }
+
+                    _logger.LogInformation(
+                        "Access token refreshed successfully.");
                 }
-                else
+                catch (Exception ex)
                 {
-                    _logger.LogWarning(
-                        "Refresh token missing for {Path}", path);
+                    _logger.LogError(
+                        ex,
+                        "An error occurred while refreshing the access token.");
 
                     context.Session.Clear();
+                    CookieHelper.DeleteRefreshTokenCookie(
+                        context.Response);
 
                     await HandleUnauthorized(context);
                     return;
                 }
             }
 
+            // Continue to the requested controller/action.
             await _next(context);
+        }
+
+        private static bool IsPublicRoute(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return true;
+
+            return
+                path.Contains(RouteConstants.Login.ToLowerInvariant()) ||
+                path.Contains(RouteConstants.Logout.ToLowerInvariant()) ||
+                path.Contains(RouteConstants.Register.ToLowerInvariant()) ||
+                path.Contains(RouteConstants.VerifyOtp.ToLowerInvariant()) ||
+                path.Contains(RouteConstants.ResendOtp.ToLowerInvariant()) ||
+                path.Contains(RouteConstants.ForgotPassword.ToLowerInvariant()) ||
+                path.Contains(RouteConstants.ResetPassword.ToLowerInvariant()) ||
+                path.StartsWith("/error") ||
+                path.Contains("/account/sendresetcode");
+        }
+
+        private bool IsTokenExpiredOrExpiring(string token)
+        {
+            try
+            {
+                var handler = new JwtSecurityTokenHandler();
+                var jwt = handler.ReadJwtToken(token);
+
+                var remainingTime = jwt.ValidTo - DateTime.UtcNow;
+
+                _logger.LogInformation(
+                    "Access token remaining time: {RemainingTime}",
+                    remainingTime);
+
+                return remainingTime <=
+                       TimeSpan.FromMinutes(RefreshBeforeExpiryMinutes);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Unable to read access token expiry.");
+
+                // Treat an unreadable token as invalid.
+                return true;
+            }
         }
 
         private static async Task HandleUnauthorized(
             HttpContext context)
         {
-            bool isAjax =
+            var isAjax =
                 context.Request.Headers["X-Requested-With"]
-                == "XMLHttpRequest";
+                    == "XMLHttpRequest";
 
             if (isAjax)
             {
@@ -144,89 +216,6 @@ namespace Aurelyn.Portal.Middleware
             }
 
             context.Response.Redirect(RouteConstants.Login);
-        }
-
-        private bool IsTokenExpiredOrExpiring(string token)
-        {
-            try
-            {
-                var handler = new JwtSecurityTokenHandler();
-                var jwt = handler.ReadJwtToken(token);
-
-                return jwt.ValidTo < DateTime.UtcNow.AddMinutes(5);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(
-                    ex, "Unable to read access token expiry.");
-
-                return true;
-            }
-        }
-
-        private async Task<TokenResponseModel?> RefreshTokenAsync(
-            IHttpClientFactory httpClientFactory,
-            AppSettings appSettings,
-            string accessToken,
-            string refreshToken)
-        {
-            try
-            {
-                var client =
-                    httpClientFactory.CreateClient("HealthCareApi");
-
-                var endpoint = ApiSettings.RefreshTokenEndpoint(
-                    appSettings.HealthCareApi.BaseUrl,
-                    appSettings.HealthCareApi.Version);
-
-                var payload = new
-                {
-                    AccessToken = accessToken,
-                    RefreshToken = refreshToken
-                };
-
-                var json = JsonConvert.SerializeObject(payload);
-
-                var content = new StringContent(
-                    json,
-                    Encoding.UTF8,
-                    "application/json");
-
-                var response = await client.PostAsync(
-                    endpoint, content);
-
-                var responseContent =
-                    await response.Content.ReadAsStringAsync();
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    _logger.LogWarning(
-                        "Refresh API returned HTTP {StatusCode}",
-                        (int)response.StatusCode);
-
-                    return null;
-                }
-
-                var apiResponse =
-                    JsonConvert.DeserializeObject<ApiResponse>(
-                        responseContent);
-
-                if (apiResponse?.Status == true &&
-                    apiResponse.Response != null)
-                {
-                    return JsonConvert.DeserializeObject<TokenResponseModel>(
-                        apiResponse.Response.ToString()!);
-                }
-
-                return null;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(
-                    ex, "RefreshTokenAsync failed.");
-
-                return null;
-            }
         }
     }
 }
