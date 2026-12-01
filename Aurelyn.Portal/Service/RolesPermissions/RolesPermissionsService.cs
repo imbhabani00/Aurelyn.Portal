@@ -69,9 +69,15 @@ namespace Aurelyn.Portal.Service.RolesPermissions
                     {
                         data = result;
                         data.RolesPermissions ??= new();
-                        data.Pager ??= new Pager(parameters.PageNumber, parameters.PageSize, 0);
+                        data.TotalCount = result.TotalCount;
+
+                        data.Pager = new Pager(
+                            parameters.PageNumber,
+                            parameters.PageSize,
+                            result.TotalCount
+                        );
                     }
-                }
+                    }
                 else
                 {
                     Log.Logger.Error("GetRolesPermissions: Status false or empty response. Message: {Msg}", apiResponse?.Message);

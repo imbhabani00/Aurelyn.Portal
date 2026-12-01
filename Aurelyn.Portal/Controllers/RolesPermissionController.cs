@@ -26,7 +26,7 @@ namespace Aurelyn.App.Controllers
 
         #region Index
         [HttpGet]
-        [HasPermission(PermissionConstants.RolesPermissions.View)]
+        //[HasPermission(PermissionConstants.RolesPermissions.View)]
         public IActionResult Index()
         {
             return View();
@@ -35,7 +35,7 @@ namespace Aurelyn.App.Controllers
 
         #region GetRolesPermissions GET
         [HttpGet]
-        [HasPermission(PermissionConstants.RolesPermissions.View)]
+        //[HasPermission(PermissionConstants.RolesPermissions.View)]
         public async Task<IActionResult> GetRolesPermissions(RoleSortWithPageParameters parameters)
         {
             var roles = new RolesPermissionsViewModelList();
@@ -48,8 +48,7 @@ namespace Aurelyn.App.Controllers
                     _logger.LogWarning("Roles and permissions not found for current user.");
                     return NotFound("User roles and permissions not found.");
                 }
-
-                return PartialView("_RolesList", roles);
+                return PartialView("_List", roles);
             }
             catch (Exception ex)
             {

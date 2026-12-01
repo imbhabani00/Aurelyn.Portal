@@ -1,0 +1,55 @@
+﻿@model Aurelyn.Portal.Models.Common.Pager
+
+@{
+    var visible = new SortedSet<int>();
+    if (Model.TotalPages > 0)
+    {
+        visible.Add(1);
+        visible.Add(Model.TotalPages);
+        for (var p = Model.PageNumber - 2; p <= Model.PageNumber + 2; p++)
+        {
+            if (p >= 1 && p <= Model.TotalPages) { visible.Add(p); }
+        }
+    }
+    var last = 0;
+}
+
+<div class="lm-footer">
+    <div class="lm-info">Showing @Model.StartItem to @Model.EndItem of @Model.TotalCount records</div>
+
+    <div class="lm-footer-right">
+        <label class="lm-size">
+            Rows
+            <select class="lm-page-size">
+                <option value="10" selected="@(Model.PageSize == 10)">10</option>
+                <option value="25" selected="@(Model.PageSize == 25)">25</option>
+                <option value="50" selected="@(Model.PageSize == 50)">50</option>
+            </select>
+        </label>
+
+        @if (Model.TotalPages > 1)
+        {
+            <ul class="lm-pagination">
+                <li class="@(Model.HasPrevious ? "" : "disabled")">
+                    <a href="#" class="page-link lm-page-link" data-page="@(Model.PageNumber - 1)">Previous</a>
+                </li>
+
+                @foreach (var p in visible)
+                {
+                    if (last != 0 && p - last > 1)
+                    {
+                        <li class="dots"><span>…</span></li>
+                    }
+                    <li class="@(Model.PageNumber == p ? "active" : "")">
+                        <a href="#" class="page-link lm-page-link" data-page="@p">@p</a>
+                    </li>
+                    last = p;
+                }
+
+                <li class="@(Model.HasNext ? "" : "disabled")">
+                    <a href="#" class="page-link lm-page-link" data-page="@(Model.PageNumber + 1)">Next</a>
+                </li>
+            </ul>
+        }
+    </div>
+</div>
