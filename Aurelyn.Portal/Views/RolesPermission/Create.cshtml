@@ -1,0 +1,233 @@
+﻿@model Aurelyn.Portal.Models.PermissionViewModel.RolesCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Role";
+}
+
+<style>
+    .role-create-container {
+        padding: 24px;
+        color: #f1f5f9;
+    }
+
+    .role-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .role-create-header h2 {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #ffffff;
+    }
+
+    .role-create-header p {
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    .role-form-card {
+        background: #171e32;
+        border: 1px solid #30394f;
+        border-radius: 14px;
+        padding: 28px;
+        max-width: 100%;
+    }
+
+    .role-form-card h5 {
+        color: #ffffff;
+        font-weight: 600;
+        margin-bottom: 22px;
+    }
+
+    .role-form-card .form-label {
+        color: #cbd5e1;
+        font-weight: 500;
+        margin-bottom: 9px;
+    }
+
+    .role-form-card .form-control,
+    .role-form-card .form-select {
+        background-color: #202940;
+        border: 1px solid #38445f;
+        color: #ffffff;
+        border-radius: 8px;
+        min-height: 45px;
+        padding: 10px 14px;
+    }
+
+    .role-form-card textarea.form-control {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .role-form-card .form-control:focus,
+    .role-form-card .form-select:focus {
+        background-color: #202940;
+        color: #ffffff;
+        border-color: #7771ed;
+        box-shadow: 0 0 0 3px rgba(119, 113, 237, 0.15);
+    }
+
+    .role-form-card .form-control::placeholder {
+        color: #8995ac;
+    }
+
+    .role-form-card .form-select option {
+        background: #202940;
+        color: #ffffff;
+    }
+
+    .role-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 22px;
+        border-top: 1px solid #30394f;
+    }
+
+    .btn-role-primary {
+        background: #7168e8;
+        border: none;
+        color: #ffffff;
+        padding: 11px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .btn-role-primary:hover {
+        background: #5e55d5;
+        color: #ffffff;
+    }
+
+    .btn-role-secondary {
+        background: #29334b;
+        border: 1px solid #414d68;
+        color: #dbe3f0;
+        padding: 11px 25px;
+        border-radius: 8px;
+    }
+
+    .btn-role-secondary:hover {
+        background: #36425c;
+        color: #ffffff;
+    }
+
+    .text-danger {
+        font-size: 13px;
+    }
+
+    .required-mark {
+        color: #f87171;
+    }
+
+    @@media (max-width: 768px) {
+        .role-create-container {
+            padding: 12px;
+        }
+
+        .role-form-card {
+            padding: 18px;
+        }
+
+        .role-create-header {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="role-create-container">
+
+    <div class="role-create-header">
+        <div>
+            <h2>Create Role</h2>
+            <p>Create a new role and define its access level.</p>
+        </div>
+    </div>
+
+    <div class="role-form-card">
+        <h5>
+            <i class="bi bi-shield-lock me-2"></i>
+            Role Information
+        </h5>
+
+        <form id="rolesSaveForm">
+            <input type="hidden" asp-for="RoleId" />
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label asp-for="RoleName" class="form-label">
+                        Role Name <span class="required-mark">*</span>
+                    </label>
+
+                    <input asp-for="RoleName"
+                           class="form-control"
+                           placeholder="Enter role name" />
+
+                    <span asp-validation-for="RoleName"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- Role Type -->
+                <div class="col-md-6">
+                    <label asp-for="RoleType" class="form-label">
+                        Role Type <span class="required-mark">*</span>
+                    </label>
+
+                    <select asp-for="RoleType"
+                            asp-items="ViewBag.RoleTypes"
+                            class="form-select">
+                        <option value="0">Select role type</option>
+                    </select>
+
+                    <span asp-validation-for="RoleType"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- Description -->
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Enter role description"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+
+            <!-- Buttons -->
+            <div class="role-form-actions">
+
+                <a asp-controller="RolesPermission"
+                   asp-action="Index"
+                   class="btn btn-role-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-role-primary">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Create Role
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

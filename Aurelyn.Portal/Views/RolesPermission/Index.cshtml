@@ -13,7 +13,8 @@
         <p>Create roles and control what each one can access.</p>
     </div>
 
-    <a asp-controller="RolesPermission" asp-action="Create" class="lm-btn-primary">
+    <a class="lm-btn-primary"
+       onclick="loadPopup('@Url.Action("LoadCreateConfirm", "RolesPermission")', 'Create Role', 'md'); return false;">
         <i class="bi bi-plus-lg"></i> Add role
     </a>
 </div>
@@ -40,5 +41,5 @@
 <input type="hidden" id="hdn_RolePageSize" value="" />
 
 @section Scripts {
-    <script src="~/js/roles/index.js" asp-append-version="true"></script>
+    <script src="~/js/rolespermissions/index.js" asp-append-version="true"></script>
 }

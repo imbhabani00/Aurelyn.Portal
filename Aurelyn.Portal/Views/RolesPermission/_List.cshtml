@@ -1,5 +1,5 @@
 ﻿@using ShopEase.WebApp.Helpers
-@model Aurelyn.Portal.Models.PermissionViewModel.RolesPermissionsViewModelList
+@model Aurelyn.Portal.Models.PermissionViewModel.RolesViewModelList
 
 @{
     var permissions = SessionHelper.GetPermissions(Context.Session);
@@ -17,9 +17,9 @@
         </thead>
 
         <tbody>
-            @if (Model?.RolesPermissions != null && Model.RolesPermissions.Any())
+            @if (Model?.Roles != null && Model.Roles.Any())
             {
-                foreach (var data in Model.RolesPermissions)
+                foreach (var data in Model.Roles)
                 {
                     var hasDescription = !string.IsNullOrWhiteSpace(data.Description);
                     var initial = string.IsNullOrWhiteSpace(data.RoleName) ? "?" : data.RoleName.Trim().Substring(0, 1).ToUpperInvariant();

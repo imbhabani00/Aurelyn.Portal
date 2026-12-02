@@ -13,7 +13,7 @@ function RolesPermissionList() {
     $("#rolesPermissionsList .lm-table-wrap").addClass("is-loading");
     console.log("AJAX PageSize:", pageSize);
     $.ajax({
-        url: '/RolesPermission/GetRolesPermissions',
+        url: '/RolesPermission/GetRoles',
         type: 'GET',
         data: {
             PageNumber: pageNumber,

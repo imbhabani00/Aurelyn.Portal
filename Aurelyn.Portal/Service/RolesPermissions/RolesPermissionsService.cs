@@ -11,12 +11,8 @@ namespace Aurelyn.Portal.Service.RolesPermissions
     #region Interface
     public interface IRolesPermissionService
     {
-        Task<RolesPermissionsViewModelList> GetRolesPermissionsAsync(RoleSortWithPageParameters parameters);
-        //Task<ApiResponse> SaveRoleAsync(RoleSaveRequest model);
-        //Task<ApiResponse> SetRoleStatusAsync(int roleId, bool isActive);
-        //Task<ApiResponse> DeleteRoleAsync(int roleId);
-        //Task<RoleMatrixViewModel?> GetPermissionMatrixAsync(int roleId);
-        //Task<ApiResponse> SaveRolePermissionsAsync(int roleId, List<int> permissionIds);
+        Task<RolesViewModelList> GetRolesAsync(RoleSortWithPageParameters parameters);
+        Task<ApiResponse> CreateAsync(RolesCreateViewModel rolesCreateViewModel);
     }
     #endregion
 
@@ -32,10 +28,10 @@ namespace Aurelyn.Portal.Service.RolesPermissions
         }
         #endregion
 
-        #region GetRolesPermissionsAsync
-        public async Task<RolesPermissionsViewModelList> GetRolesPermissionsAsync(RoleSortWithPageParameters parameters)
+        #region GetRolesAsync
+        public async Task<RolesViewModelList> GetRolesAsync(RoleSortWithPageParameters parameters)
         {
-            var data = new RolesPermissionsViewModelList { RolesPermissions = new(), Pager = new Pager() };
+            var data = new RolesViewModelList();
             try
             {
                 if (parameters.PageNumber == null || parameters.PageNumber < 1)
@@ -44,7 +40,7 @@ namespace Aurelyn.Portal.Service.RolesPermissions
                     parameters.PageSize = 10;
 
                 var queryBuilder = new StringBuilder();
-                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/rolespermissions/roles-permissions?");
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/rolespermissions/roles?");
                 queryBuilder.Append($"PageNumber={parameters.PageNumber}&");
                 queryBuilder.Append($"PageSize={parameters.PageSize}&");
                 queryBuilder.Append($"SortParameter={parameters.SortParameter}&");
@@ -55,7 +51,7 @@ namespace Aurelyn.Portal.Service.RolesPermissions
                 var response = await DoHttpGet(endpoint, useAuth: true);
                 if (response == null)
                 {
-                    Log.Logger.Error("GetRolesPermissions: DoHttpGet returned null (token missing in session, or request threw)");
+                    Log.Logger.Error("GetRoles: DoHttpGet returned null (token missing in session, or request threw)");
                     return data;
                 }
 
@@ -64,11 +60,11 @@ namespace Aurelyn.Portal.Service.RolesPermissions
 
                 if (apiResponse is { Status: true, Response: not null })
                 {
-                    var result = JsonConvert.DeserializeObject<RolesPermissionsViewModelList>(apiResponse.Response.ToString()!);
+                    var result = JsonConvert.DeserializeObject<RolesViewModelList>(apiResponse.Response.ToString()!);
                     if (result != null)
                     {
                         data = result;
-                        data.RolesPermissions ??= new();
+                        data.Roles ??= new();
                         data.TotalCount = result.TotalCount;
 
                         data.Pager = new Pager(
@@ -77,18 +73,45 @@ namespace Aurelyn.Portal.Service.RolesPermissions
                             result.TotalCount
                         );
                     }
-                    }
+                }
                 else
                 {
-                    Log.Logger.Error("GetRolesPermissions: Status false or empty response. Message: {Msg}", apiResponse?.Message);
+                    Log.Logger.Error("GetRoles: Status false or empty response. Message: {Msg}", apiResponse?.Message);
                 }
             }
             catch (Exception ex)
             {
-                Log.Logger.Error(ex, "Error occurred while fetching roles and permissions");
+                Log.Logger.Error(ex, "Error occurred while fetching roles.");
             }
 
             return data;
+        }
+        #endregion
+
+        #region CreateAsync
+        public async Task <ApiResponse> CreateAsync(RolesCreateViewModel rolesCreateViewModel)
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/rolespermissions/save";
+                var response = await DoHttpPost(endpoint, rolesCreateViewModel, useAuth: false);
+                if (response == null)
+                    return new ApiResponse { Status = false, Message = "Unable to reach the server." };
+
+                var content = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<ApiResponse>(content)
+                    ?? new ApiResponse { Status = false, Message = "No response from server" };
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "Role save error");
+
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = "Error occurred"
+                };
+            }
         }
         #endregion
 
