@@ -11,7 +11,6 @@ function RolesPermissionList() {
     let sortDirection = $("#hdn_RoleSortDirection").val();
 
     $("#rolesPermissionsList .lm-table-wrap").addClass("is-loading");
-    console.log("AJAX PageSize:", pageSize);
     $.ajax({
         url: '/RolesPermission/GetRoles',
         type: 'GET',

@@ -1,4 +1,5 @@
 ﻿using Aurelyn.Portal.Models.Common;
+using System.ComponentModel.DataAnnotations;
 
 namespace Aurelyn.Portal.Models.PermissionViewModel
 {
@@ -25,8 +26,11 @@ namespace Aurelyn.Portal.Models.PermissionViewModel
 
     public class RolesCreateViewModel {
         public int? RoleId { get; set; }
+        [Required(ErrorMessage ="Role name is required")]
         public string? RoleName { get; set; }
+        [Required(ErrorMessage = "Description is required")]
         public string? Description { get; set; }
+        [Required(ErrorMessage = "Role type is required")]
         public int RoleTypeId { get; set; }
     }
 }
