@@ -89,12 +89,12 @@ namespace Aurelyn.Portal.Service.RolesPermissions
         #endregion
 
         #region CreateAsync
-        public async Task <ApiResponse> CreateAsync(RolesCreateViewModel rolesCreateViewModel)
+        public async Task<ApiResponse> CreateAsync(RolesCreateViewModel rolesCreateViewModel)
         {
             try
             {
                 var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/rolespermissions/save";
-                var response = await DoHttpPost(endpoint, rolesCreateViewModel, useAuth: false);
+                var response = await DoHttpPost(endpoint, rolesCreateViewModel, useAuth: true);
                 if (response == null)
                     return new ApiResponse { Status = false, Message = "Unable to reach the server." };
 
@@ -112,6 +112,43 @@ namespace Aurelyn.Portal.Service.RolesPermissions
                     Message = "Error occurred"
                 };
             }
+        }
+        #endregion
+
+        #region GetByIdAsync
+
+        public async Task<RolesViewModel> GetByIdAsync(int roleId)
+        {
+            var data = new RolesViewModel();
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/rolespermissions/role/{roleId}";
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    Log.Logger.Error("GetByIdAsync: DoHttpGet returned null (token missing in session, or request threw)");
+                    return data;
+                }
+                var content = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+                if (apiResponse is { Status: true, Response: not null })
+                {
+                    var result = JsonConvert.DeserializeObject<RolesViewModel>(apiResponse.Response.ToString()!);
+                    if (result != null)
+                    {
+                        data = result;
+                    }
+                }
+                else
+                {
+                    Log.Logger.Error("GetByIdAsync: Status false or empty response. Message: {Msg}", apiResponse?.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "Error occurred while fetching role by ID.");
+            }
+            return data;
         }
         #endregion
 

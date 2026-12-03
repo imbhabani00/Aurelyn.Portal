@@ -535,3 +535,8 @@ button, input, select, textarea {
         border-color: #7771ed !important;
         box-shadow: 0 0 0 2px rgba(119, 113, 237, 0.15);
     }
+
+.select2-container--default .select2-results__option:first-child {
+    background-color: var(--au-primary) !important;
+    color: #ffffff !important;
+}

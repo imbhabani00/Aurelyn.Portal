@@ -24,7 +24,6 @@ function RolesPermissionList() {
         cache: false,
         success: function (response) {
             $("#rolesPermissionsList").html(response);
-            updateRoleSortIndicators();
         },
         error: function (xhr, status, error) {
             $("#rolesPermissionsList .lm-table-wrap").removeClass("is-loading");
@@ -36,25 +35,12 @@ function RolesPermissionList() {
     });
 }
 
-// Highlight the active sort column (the partial is re-rendered on every load)
-function updateRoleSortIndicators() {
-    let sortParameter = $("#hdn_RoleSortParameter").val();
-    let sortDirection = ($("#hdn_RoleSortDirection").val() || "ASC").toUpperCase();
-
-    $("#rolesPermissionsList th.sortable")
-        .removeClass("sorted-asc sorted-desc")
-        .filter(function () { return $(this).data("sort") === sortParameter; })
-        .addClass(sortDirection === "ASC" ? "sorted-asc" : "sorted-desc");
-}
-
-// Search (debounced)
 $(document).on("input", "#rolesSearchInput", function () {
     $("#hdn_RolePage").val(1);
     clearTimeout(window.rolesSearchTimer);
     window.rolesSearchTimer = setTimeout(RolesPermissionList, 400);
 });
 
-// Sorting: same column toggles direction, new column starts ASC
 $(document).on("click", "#rolesPermissionsList th.sortable", function () {
     let column = $(this).data("sort");
     let currentColumn = $("#hdn_RoleSortParameter").val();
@@ -68,7 +54,6 @@ $(document).on("click", "#rolesPermissionsList th.sortable", function () {
     RolesPermissionList();
 });
 
-// Pagination
 $(document).on("click", ".lm-page-link", function (e) {
     e.preventDefault();
     let pageNumber = $(this).data("page");

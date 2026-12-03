@@ -30,7 +30,7 @@ namespace Aurelyn.Portal.Models.PermissionViewModel
         public string? RoleName { get; set; }
         [Required(ErrorMessage = "Description is required")]
         public string? Description { get; set; }
-        [Required(ErrorMessage = "Role type is required")]
-        public int RoleTypeId { get; set; }
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a Role Type")]
+        public int? RoleTypeId { get; set; }
     }
 }

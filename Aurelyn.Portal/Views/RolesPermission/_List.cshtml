@@ -9,9 +9,11 @@
     <table class="lm-table">
         <thead>
             <tr>
-                <th class="sortable" data-sort="RoleName">Role name<span class="sort-icon"></span></th>
+                <th class="sortable" data-sort="RoleName">Role Name<span class="sort-icon"></span></th>
+                <th class="sortable" data-sort="RoleCode">Role Code<span class="sort-icon"></span></th>
                 <th class="sortable" data-sort="Description">Description<span class="sort-icon"></span></th>
-                <th class="sortable" data-sort="PermissionCount">Permissions<span class="sort-icon"></span></th>
+                <th>Permissions<span class="sort-icon"></span></th>
+                <th>Role Level<span class="sort-icon"></span></th>
                 <th class="text-center">Actions</th>
             </tr>
         </thead>
@@ -34,7 +36,7 @@
                                 </div>
                             </div>
                         </td>
-
+                        <td>@data.RoleCode</td>
                         <td>
                             <span class="lm-desc @(hasDescription ? "" : "is-empty")">
                                 @(hasDescription ? data.Description : "No description added")
@@ -48,44 +50,50 @@
                         </td>
 
                         <td>
+                            <span class="lm-badge">
+                                @data.RoleLevel
+                            </span>
+                        </td>
+
+                        <td>
                             <div class="lm-actions">
 
                                 @* @if (permissions.Contains(PermissionConstants.RolesPermissions.Edit))
                                 { *@
-                                    <a asp-controller="RolesPermission"
-                                       asp-action="Edit"
-                                       asp-route-id="@data.RoleId"
-                                       class="lm-action"
-                                       title="Edit role">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </a>
-                             @*    } *@
+                                <a asp-controller="RolesPermission"
+                                   asp-action="Edit"
+                                   asp-route-id="@data.RoleId"
+                                   class="lm-action"
+                                   title="Edit role">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                @*    } *@
 
                                 @* @if (permissions.Contains(PermissionConstants.RolesPermissions.ActiveInactive))
                                 { *@
-                                    <form asp-controller="RolesPermission"
-                                          asp-action="ToggleStatus"
-                                          asp-route-id="@data.RoleId"
-                                          method="post"
-                                          class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit"
-                                                class="lm-action"
-                                                title="@(data.IsActive ? "Deactivate role" : "Activate role")">
-                                            <i class="bi @(data.IsActive ? "bi-toggle-on text-success" : "bi-toggle-off text-danger")"></i>
-                                        </button>
-                                    </form>
+                                <form asp-controller="RolesPermission"
+                                      asp-action="ToggleStatus"
+                                      asp-route-id="@data.RoleId"
+                                      method="post"
+                                      class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="lm-action"
+                                            title="@(data.IsActive ? "Deactivate role" : "Activate role")">
+                                        <i class="bi @(data.IsActive ? "bi-toggle-on text-success" : "bi-toggle-off text-danger")"></i>
+                                    </button>
+                                </form>
                                 @* }
  *@
                                 @* @if (permissions.Contains(PermissionConstants.RolesPermissions.Permissions))
                                 { *@
-                                    <a asp-controller="RolesPermission"
-                                       asp-action="AssignPermissions"
-                                       asp-route-id="@data.RoleId"
-                                       class="lm-action"
-                                       title="Set module permissions">
-                                        <i class="bi bi-shield-lock"></i>
-                                    </a>
+                                <a asp-controller="RolesPermission"
+                                   asp-action="AssignPermissions"
+                                   asp-route-id="@data.RoleId"
+                                   class="lm-action"
+                                   title="Set module permissions">
+                                    <i class="bi bi-shield-lock"></i>
+                                </a>
                                 @* } *@
 
                             </div>

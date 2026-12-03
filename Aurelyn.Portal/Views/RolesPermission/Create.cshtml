@@ -153,14 +153,13 @@
             <i class="bi bi-shield-lock me-2"></i>
             Role Information
         </h5>
-        <form id="rolesSaveForm" method="post">
+        <form id="rolesSaveForm">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="RoleId" />
             <div asp-validation-summary="ModelOnly"
                  class="text-danger mb-3">
             </div>
             <div class="row g-4">
-                <!-- Role Name -->
                 <div class="col-md-6">
                     <label asp-for="RoleName" class="form-label">
                         Role Name <span class="required-mark">*</span>
@@ -172,32 +171,29 @@
                           class="text-danger"></span>
                 </div>
 
-                <!-- Role Type -->
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label asp-for="RoleTypeId" class="form-label">
                         Role Type <span class="required-mark">*</span>
                     </label>
-                    <select id="RoleTypeId"
+                    <select asp-for="RoleTypeId"
+                            id="RoleTypeId"
                             class="form-select searchable-dropdown"
                             data-dropdown-url="/LookUp/GetRolesTypes"
                             data-default="Select">
                     </select>
-                    <span asp-validation-for="RoleTypeId"
-                          class="text-danger"></span>
+                    <span asp-validation-for="RoleTypeId" id="roleTypeId-error" class="text-danger"></span>
                 </div>
 
-                <!-- Description -->
                 <div class="col-12">
                     <label asp-for="Description" class="form-label">
-                        Description
+                        Description <span class="required-mark">*</span>
                     </label>
                     <textarea asp-for="Description"
                               class="form-control"
                               rows="4"
                               placeholder="Enter role description"></textarea>
 
-                    <span asp-validation-for="Description"
-                          class="text-danger"></span>
+                    <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
 
             </div>
@@ -211,7 +207,7 @@
                     Cancel
                 </button>
 
-                <button type="submit"
+                <button type="submit" id="roleSaveBtn"
                         class="btn btn-role-primary">
                     <i class="bi bi-check-circle me-1"></i>
                     Create Role
@@ -222,8 +218,6 @@
     </div>
 </div>
 
-@section Scripts {
+@* @section Scripts {
     <script src="~/js/rolespermissions/create.js" asp-append-version="true"></script>
-    @*     <script src="~/js/common.js" asp-append-version="true"></script>
- *@
-}
+}  *@

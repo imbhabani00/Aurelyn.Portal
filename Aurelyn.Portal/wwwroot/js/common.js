@@ -64,6 +64,12 @@ function closeSidebar() {
     $("body").css("overflow", "");
 }
 
+function closePopup() {
+    $("#modalBackdrop").removeClass("open");
+    $("#modalContainer").removeClass("open");
+    $("body").css("overflow", "");
+}
+
 function showSuccess(message) {
     if (typeof toastr !== "undefined") {
         toastr.success(message || "Operation successful");
@@ -92,8 +98,8 @@ function loadPopup(url, title, size) {
     var $container = $("#modalContainer");
     var $box = $("#modalBox");
     var $body = $("#modalBody");
-
     $box.removeClass("modal-sm modal-md modal-lg modal-xl");
+
     if (["sm", "md", "lg", "xl"].indexOf(size) !== -1) {
         $box.addClass("modal-" + size);
     }
@@ -103,7 +109,6 @@ function loadPopup(url, title, size) {
     $("#modalClose").prop("disabled", false);
     $backdrop.addClass("open");
     $container.addClass("open");
-
     $.ajax({
         url: url,
         type: "GET",
@@ -111,8 +116,23 @@ function loadPopup(url, title, size) {
         success: function (html) {
             $body.html(html);
             initFormControls($body);
+            if ($.validator && $.validator.unobtrusive) {
+
+                $body.find("form").each(function () {
+
+                    $(this)
+                        .removeData("validator")
+                        .removeData("unobtrusiveValidation");
+
+                    $.validator.unobtrusive.parse(this);
+
+                });
+            }
+
             $body.find("select[data-dropdown-url]").each(function () {
+
                 var dropdown = $(this);
+
                 loadDropdown(
                     dropdown.data("dropdown-url"),
                     dropdown.attr("id"),
@@ -122,7 +142,9 @@ function loadPopup(url, title, size) {
 
             });
         },
+
         error: function () {
+
             $body.html(
                 '<p class="text-danger mb-0">' +
                 'Unable to load this content. Please try again.' +
@@ -131,22 +153,20 @@ function loadPopup(url, title, size) {
         }
     });
 }
-function closePopup() {
-    if ($("#modalClose").prop("disabled")) return;
-    $("#modalBackdrop, #modalContainer").removeClass("open");
-    $("#modalBody").empty();
-}
+
 function initSearchableDropdown($context) {
     $context.find("select.searchable-dropdown").each(function () {
         var $select = $(this);
+
         if ($select.hasClass("select2-hidden-accessible")) {
             $select.select2("destroy");
         }
+
         $select.select2({
             width: "100%",
             dropdownParent: $("#modalContainer"),
-            placeholder: "Search or select",
-            allowClear: true,
+            placeholder: "Select Role Type",
+            allowClear: false,
             minimumResultsForSearch: 0
         });
     });
@@ -164,13 +184,14 @@ function loadDropdown(url, controlId, prefillValue, defaultSelect) {
         headers: getAccessToken()
             ? { Authorization: "Bearer " + getAccessToken() }
             : {},
-        success: function (response) {
+             success: function (response) {
             var data = response.lookUps || [];
             $select.empty();
             $select.append(
                 $("<option>", {
-                    value: "",
-                    text: defaultSelect || "Select"
+                    value: "0",
+                    text: defaultSelect || "Select",
+                    selected: !prefillValue
                 })
             );
             $.each(data, function (_, item) {
@@ -185,12 +206,10 @@ function loadDropdown(url, controlId, prefillValue, defaultSelect) {
                 }
                 $select.append($option);
             });
-
             $select.prop("disabled", false);
             initSearchableDropdown($select.parent());
             $select.trigger("dropdown:loaded");
         },
-
         error: function () {
             $select.html('<option value="">Failed to load</option>');
             $select.prop("disabled", false);

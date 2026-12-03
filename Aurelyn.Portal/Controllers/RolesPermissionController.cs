@@ -1,6 +1,4 @@
-﻿using Aurelyn.App.Attributes;
-using Aurelyn.Portal.Constants;
-using Aurelyn.Portal.Models.Common;
+﻿using Aurelyn.Portal.Models.Common;
 using Aurelyn.Portal.Models.PermissionViewModel;
 using Aurelyn.Portal.Service.RolesPermissions;
 using Microsoft.AspNetCore.Mvc;
@@ -58,12 +56,12 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region
+        #region Create
         [HttpGet]
         public IActionResult LoadCreateConfirm()
         {
             var model = new RolesCreateViewModel();
-            return PartialView("create" , model);
+            return PartialView("create", model);
         }
         [HttpPost]
         public async Task<IActionResult> Create(RolesCreateViewModel rolesCreateViewModel)
@@ -84,6 +82,34 @@ namespace Aurelyn.App.Controllers
             return new ObjectResult(apiResponse);
         }
         #endregion
+
+        #region Update
+        public async Task<IActionResult> LoadUpdateConfirm(int roleId)
+        {
+            var model = new RolesViewModel();
+            model = await _rolesPermissionService.GetByIdAsync(roleId);
+            return PartialView("Update", model);
+        }
+
+        public async Task<IActionResult> Update(RolesCreateViewModel rolesCreateViewModel)
+        {
+            var apiResponse = new ApiResponse();
+            try
+            {
+                apiResponse = await _rolesPermissionService.CreateAsync(rolesCreateViewModel);
+                if (apiResponse == null)
+                {
+                    apiResponse = new ApiResponse();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RolesPermissionController.Roles update error");
+            }
+            return new ObjectResult(apiResponse);
+        }
+        #endregion
+
 
         //#region GetPermissionMatrix GET (shield = editable, eye = readOnly)
         //[HttpGet]
