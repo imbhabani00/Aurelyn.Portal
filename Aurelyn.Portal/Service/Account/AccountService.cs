@@ -129,8 +129,7 @@ namespace Aurelyn.Portal.Service.Account
         {
             try
             {
-                var endpoint =
-                    $"{AurelynApiUrl}/api/v{AurelynApiVersion}/token/resend-otp";
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/token/resend-otp";
 
                 var payload = new
                 {
