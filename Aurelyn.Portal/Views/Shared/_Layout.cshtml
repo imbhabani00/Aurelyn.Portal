@@ -25,6 +25,8 @@
     <link rel="stylesheet" href="~/css/common.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/dark-theme.css" asp-append-version="true" />
@@ -107,7 +109,7 @@
                         </svg>
                         <span>Leavs &amp; Permission</span>
                     </a>
-                    <a asp-controller="Roles" asp-action="Index" class="au-nav-link @(activeMenu == "Roles" ? "active" : "")">
+                    <a asp-controller="RolesPermission" asp-action="Index" class="au-nav-link @(activeMenu == "Roles" ? "active" : "")">
                         <svg><use href="#au-shield" /></svg>
                         <span>Roles &amp; Permissions</span>
                     </a>
@@ -206,8 +208,11 @@
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/lib/toastr/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="~/js/common.js" asp-append-version="true"></script>
     @if (Context.Session.GetString("ProfileComplete") == "0")
     {
@@ -223,6 +228,95 @@
         // back/forward cache can restore a stale page without re-running scripts
         window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
     </script>
+    
+    
+    <script>
+        (function () {
+
+            const idleTimeLimit = 5 * 60 * 1000; // 5 minute for testing
+            const logoutUrl = '@Url.Action("Logout", "Account")';
+            const loginUrl = '@Url.Action("Login", "Account")';
+
+            let lastActivity = Date.now();
+            let logoutStarted = false;
+
+            function resetIdleTimer() {
+                if (!logoutStarted) {
+                    lastActivity = Date.now();
+                }
+            }
+
+            const activityEvents = [
+                'mousemove',
+                'mousedown',
+                'click',
+                'keydown',
+                'scroll',
+                'touchstart',
+                'touchmove'
+            ];
+
+            activityEvents.forEach(function (eventName) {
+                document.addEventListener(
+                    eventName,
+                    resetIdleTimer,
+                    { passive: true }
+                );
+            });
+
+            function logoutUser() {
+                if (logoutStarted) return;
+
+                logoutStarted = true;
+
+                const token = document.querySelector(
+                    'input[name="__RequestVerificationToken"]'
+                );
+
+                if (!token) {
+                    showWarning("Your session has expired. Please login again.");
+
+                    setTimeout(function () {
+                        window.location.href = loginUrl;
+                    }, 4000);
+
+                    return;
+                }
+
+                showWarning("You have been logged out due to inactivity.");
+
+                // Give Toastr time to display the message.
+                setTimeout(function () {
+                    const form = document.createElement("form");
+                    form.method = "POST";
+                    form.action = logoutUrl;
+
+                    const hiddenToken = document.createElement("input");
+                    hiddenToken.type = "hidden";
+                    hiddenToken.name = "__RequestVerificationToken";
+                    hiddenToken.value = token.value;
+
+                    form.appendChild(hiddenToken);
+                    document.body.appendChild(form);
+                    form.submit();
+                }, 4000);
+            }
+
+            setInterval(function () {
+
+                if (logoutStarted) return;
+
+                const idleTime = Date.now() - lastActivity;
+
+                if (idleTime >= idleTimeLimit) {
+                    logoutUser();
+                }
+
+            }, 5000);
+
+        })();
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

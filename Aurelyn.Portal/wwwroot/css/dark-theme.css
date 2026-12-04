@@ -541,6 +541,7 @@ textarea.form-control,
 }
 
 .auth-card {
+    margin-left:20px;
     color: var(--au-text);
     background: linear-gradient( 145deg, #151D33, #0D1425 ) !important;
     border: 1px solid #394773 !important;

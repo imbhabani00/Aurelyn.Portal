@@ -1,0 +1,120 @@
+﻿@using ShopEase.WebApp.Helpers
+@model Aurelyn.Portal.Models.PermissionViewModel.RolesViewModelList
+
+@{
+    var permissions = SessionHelper.GetPermissions(Context.Session);
+}
+
+<div class="lm-table-wrap">
+    <table class="lm-table">
+        <thead>
+            <tr>
+                <th class="sortable" data-sort="RoleName">Role Name<span class="sort-icon"></span></th>
+                <th class="sortable" data-sort="RoleCode">Role Code<span class="sort-icon"></span></th>
+                <th class="sortable" data-sort="Description">Description<span class="sort-icon"></span></th>
+                <th>Permissions<span class="sort-icon"></span></th>
+                <th>Role Level<span class="sort-icon"></span></th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (Model?.Roles != null && Model.Roles.Any())
+            {
+                foreach (var data in Model.Roles)
+                {
+                    var hasDescription = !string.IsNullOrWhiteSpace(data.Description);
+                    var initial = string.IsNullOrWhiteSpace(data.RoleName) ? "?" : data.RoleName.Trim().Substring(0, 1).ToUpperInvariant();
+
+                    <tr>
+                        <td>
+                            <div class="lm-primary-cell">
+                                <div class="lm-avatar">@initial</div>
+                                <div>
+                                    <span class="lm-title">@data.RoleName</span>
+                                    <span class="lm-sub">@(data.IsActive ? "Active" : "Inactive")</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@data.RoleCode</td>
+                        <td>
+                            <span class="lm-desc @(hasDescription ? "" : "is-empty")">
+                                @(hasDescription ? data.Description : "No description added")
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="lm-badge @(data.PermissionCount == 0 ? "is-inactive" : "")">
+                                @data.PermissionCount @(data.PermissionCount == 1 ? "permission" : "permissions")
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="lm-badge">
+                                @data.RoleLevel
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="lm-actions">
+
+                                @* @if (permissions.Contains(PermissionConstants.RolesPermissions.Edit))
+                                { *@
+                                <a asp-controller="RolesPermission"
+                                   asp-action="Edit"
+                                   asp-route-id="@data.RoleId"
+                                   class="lm-action"
+                                   title="Edit role">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                @*    } *@
+
+                                @* @if (permissions.Contains(PermissionConstants.RolesPermissions.ActiveInactive))
+                                { *@
+                                <form asp-controller="RolesPermission"
+                                      asp-action="ToggleStatus"
+                                      asp-route-id="@data.RoleId"
+                                      method="post"
+                                      class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="lm-action"
+                                            title="@(data.IsActive ? "Deactivate role" : "Activate role")">
+                                        <i class="bi @(data.IsActive ? "bi-toggle-on text-success" : "bi-toggle-off text-danger")"></i>
+                                    </button>
+                                </form>
+                                @* }
+ *@
+                                @* @if (permissions.Contains(PermissionConstants.RolesPermissions.Permissions))
+                                { *@
+                                <a asp-controller="RolesPermission"
+                                   asp-action="AssignPermissions"
+                                   asp-route-id="@data.RoleId"
+                                   class="lm-action"
+                                   title="Set module permissions">
+                                    <i class="bi bi-shield-lock"></i>
+                                </a>
+                                @* } *@
+
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="lm-empty">
+                        <strong>No roles found</strong>
+                        Try a different search, or add a new role.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model?.Pager != null)
+{
+    <partial name="_Pager" model="Model.Pager" />
+}

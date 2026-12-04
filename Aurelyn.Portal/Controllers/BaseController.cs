@@ -40,7 +40,8 @@ namespace Aurelyn.App.Controllers
         {
             if (!string.IsNullOrEmpty(AccessToken))
             {
-                ViewBag.Permissions = SessionHelper.BuildPermissionViewModel(HttpContext.Session);
+                ViewBag.Permissions =
+                    SessionHelper.GetPermissions(HttpContext.Session);
 
                 ViewData["UserFullName"] = CurrentUserFullName;
                 ViewData["RoleName"] = CurrentRoleName;

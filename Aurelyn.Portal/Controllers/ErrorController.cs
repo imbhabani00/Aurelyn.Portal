@@ -18,7 +18,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region Index  (/Error/Index?code=404 - target of UseStatusCodePagesWithReExecute)
+        #region Index
         [HttpGet]
         public IActionResult Index(int? code)
         {
@@ -40,7 +40,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region AccessDenied  (/Error/AccessDenied)
+        #region AccessDenied 
         [HttpGet]
         public IActionResult AccessDenied()
         {

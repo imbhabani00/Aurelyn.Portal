@@ -64,6 +64,12 @@ function closeSidebar() {
     $("body").css("overflow", "");
 }
 
+function closePopup() {
+    $("#modalBackdrop").removeClass("open");
+    $("#modalContainer").removeClass("open");
+    $("body").css("overflow", "");
+}
+
 function showSuccess(message) {
     if (typeof toastr !== "undefined") {
         toastr.success(message || "Operation successful");
@@ -92,8 +98,8 @@ function loadPopup(url, title, size) {
     var $container = $("#modalContainer");
     var $box = $("#modalBox");
     var $body = $("#modalBody");
-
     $box.removeClass("modal-sm modal-md modal-lg modal-xl");
+
     if (["sm", "md", "lg", "xl"].indexOf(size) !== -1) {
         $box.addClass("modal-" + size);
     }
@@ -103,7 +109,6 @@ function loadPopup(url, title, size) {
     $("#modalClose").prop("disabled", false);
     $backdrop.addClass("open");
     $container.addClass("open");
-
     $.ajax({
         url: url,
         type: "GET",
@@ -111,8 +116,35 @@ function loadPopup(url, title, size) {
         success: function (html) {
             $body.html(html);
             initFormControls($body);
+            if ($.validator && $.validator.unobtrusive) {
+
+                $body.find("form").each(function () {
+
+                    $(this)
+                        .removeData("validator")
+                        .removeData("unobtrusiveValidation");
+
+                    $.validator.unobtrusive.parse(this);
+
+                });
+            }
+
+            $body.find("select[data-dropdown-url]").each(function () {
+
+                var dropdown = $(this);
+
+                loadDropdown(
+                    dropdown.data("dropdown-url"),
+                    dropdown.attr("id"),
+                    dropdown.data("prefill") || "",
+                    dropdown.data("default") || "Select"
+                );
+
+            });
         },
+
         error: function () {
+
             $body.html(
                 '<p class="text-danger mb-0">' +
                 'Unable to load this content. Please try again.' +
@@ -121,10 +153,23 @@ function loadPopup(url, title, size) {
         }
     });
 }
-function closePopup() {
-    if ($("#modalClose").prop("disabled")) return;
-    $("#modalBackdrop, #modalContainer").removeClass("open");
-    $("#modalBody").empty();
+
+function initSearchableDropdown($context) {
+    $context.find("select.searchable-dropdown").each(function () {
+        var $select = $(this);
+
+        if ($select.hasClass("select2-hidden-accessible")) {
+            $select.select2("destroy");
+        }
+
+        $select.select2({
+            width: "100%",
+            dropdownParent: $("#modalContainer"),
+            placeholder: "Select Role Type",
+            allowClear: false,
+            minimumResultsForSearch: 0
+        });
+    });
 }
 
 function loadDropdown(url, controlId, prefillValue, defaultSelect) {
@@ -132,86 +177,41 @@ function loadDropdown(url, controlId, prefillValue, defaultSelect) {
     if (!$select.length) return;
     $select.prop("disabled", true);
     $select.html('<option value="">Loading...</option>');
-    var accessToken = getAccessToken();
     $.ajax({
         url: url,
         type: "GET",
         dataType: "json",
-        headers: accessToken
-            ? { Authorization: "Bearer " + accessToken }
+        headers: getAccessToken()
+            ? { Authorization: "Bearer " + getAccessToken() }
             : {},
-        success: function (response) {
-            if (typeof response === "string") {
-
-                try {
-                    response = JSON.parse(response);
-                }
-                catch (e) {
-                    response = [];
-                }
-            }
-
-            var data = [];
-            if (Array.isArray(response)) {
-                data = response;
-            }
-            else if (response && Array.isArray(response.lookupData)) {
-                data = response.lookupData;
-            }
-            else if (response && Array.isArray(response.response)) {
-                data = response.response;
-            }
-            else if (response && Array.isArray(response.data)) {
-
-                data = response.data;
-
-            }
+             success: function (response) {
+            var data = response.lookUps || [];
             $select.empty();
             $select.append(
                 $("<option>", {
-                    value: "",
-                    text: defaultSelect || "— Select —"
+                    value: "0",
+                    text: defaultSelect || "Select",
+                    selected: !prefillValue
                 })
             );
-
             $.each(data, function (_, item) {
-                var id =
-                    item.id ??
-                    item.Id ??
-                    item.value ??
-                    item.Value ??
-                    "";
-                var name =
-                    item.name ??
-                    item.Name ??
-                    item.text ??
-                    item.Text ??
-                    "";
                 var $option = $("<option>", {
-                    value: id,
-                    text: name
+                    value: item.id,
+                    text: item.name
                 });
-                $option.data(
-                    "code",
-                    item.code ?? item.Code ?? ""
-                );
+                $option.data("code", item.code);
                 $option.data("item", item);
-                if (
-                    prefillValue !== null &&
-                    prefillValue !== undefined &&
-                    String(id) === String(prefillValue)
-                ) {
+                if (String(item.id) === String(prefillValue)) {
                     $option.prop("selected", true);
                 }
                 $select.append($option);
             });
             $select.prop("disabled", false);
+            initSearchableDropdown($select.parent());
             $select.trigger("dropdown:loaded");
         },
         error: function () {
-            $select.html(
-                '<option value="">Failed to load</option>'
-            );
+            $select.html('<option value="">Failed to load</option>');
             $select.prop("disabled", false);
             showError("Unable to load dropdown values.");
         }
@@ -219,15 +219,11 @@ function loadDropdown(url, controlId, prefillValue, defaultSelect) {
 }
 
 function getDropdownCode(controlId) {
-
     return $("#" + controlId + " option:selected").data("code") || "";
-
 }
 
 function getDropdownItem(controlId) {
-
     return $("#" + controlId + " option:selected").data("item") || null;
-
 }
 function getAccessToken() {
     return $('meta[name="access-token"]').attr("content") || "";
@@ -240,7 +236,6 @@ function getAntiForgeryToken($form) {
     return token ||
         $('meta[name="request-verification-token"]').attr("content") ||
         "";
-
 }
 
 function ajaxPost(url, data, successFn, errorFn) {
@@ -375,16 +370,11 @@ function initFormControls($context) {
 }
 
 function setButtonLoading($btn, loading, loadingText) {
-
     if (!$btn || !$btn.length) return;
-
-
     if (loading) {
-
         if (!$btn.data("original-html")) {
             $btn.data("original-html", $btn.html());
         }
-
         $btn.prop("disabled", true).addClass("is-loading");
         if (loadingText) {
             $btn.text(loadingText);
