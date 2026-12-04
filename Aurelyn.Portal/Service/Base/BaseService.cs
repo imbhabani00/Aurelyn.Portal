@@ -39,33 +39,24 @@ namespace Ecommerce.Web.Services.Base
         private HttpClient GetHttpClient()
         {
             var context = _httpContextAccessor.HttpContext;
-
             if (context == null)
                 throw new InvalidOperationException("HttpContext is missing.");
-
             var token = context.Session.GetString(
                 SessionConstants.AccessToken);
-
             if (string.IsNullOrWhiteSpace(token))
             {
                 Log.Logger.Error("API request failed: Access token missing from Session.");
                 throw new UnauthorizedAccessException(
                     "Access token not found in Session.");
             }
-
             var client = _httpClientFactory.CreateClient("HealthCareApi");
-
             Log.Logger.Information(
                 "API request: Session available, access token present. Token length: {Length}",
                 token.Length);
-
             client.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
-
             return client;
         }
-
-
         #endregion
 
         #region DoHttpGet

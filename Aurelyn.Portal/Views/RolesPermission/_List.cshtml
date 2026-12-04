@@ -1,4 +1,5 @@
-﻿@using ShopEase.WebApp.Helpers
+﻿@using Aurelyn.Portal.Constants
+@using ShopEase.WebApp.Helpers
 @model Aurelyn.Portal.Models.PermissionViewModel.RolesViewModelList
 
 @{
@@ -57,45 +58,43 @@
 
                         <td>
                             <div class="lm-actions">
+                                @if (permissions.Contains(PermissionConstants.RolesPermissions.Permissions))
+                                {
 
-                                @* @if (permissions.Contains(PermissionConstants.RolesPermissions.Edit))
-                                { *@
-                                <a asp-controller="RolesPermission"
-                                   asp-action="Edit"
-                                   asp-route-id="@data.RoleId"
-                                   class="lm-action"
-                                   title="Edit role">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
-                                @*    } *@
+                                    <a class="lm-action"
+                                       title="Set module permissions"
+                                       onclick="loadPopup('@Url.Action("PermissionMatrix", "RolesPermission", new { roleId = data.RoleId })', 'Permission matrix', 'xl'); return false;">
+                                        <i class="bi bi-shield-lock"></i>
+                                    </a>
+                                }
 
-                                @* @if (permissions.Contains(PermissionConstants.RolesPermissions.ActiveInactive))
-                                { *@
-                                <form asp-controller="RolesPermission"
-                                      asp-action="ToggleStatus"
-                                      asp-route-id="@data.RoleId"
-                                      method="post"
-                                      class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit"
-                                            class="lm-action"
-                                            title="@(data.IsActive ? "Deactivate role" : "Activate role")">
+                                @if (permissions.Contains(PermissionConstants.RolesPermissions.Edit))
+                                {
+                                    <a class="lm-action"
+                                       title="Edit role"
+                                       onclick="loadPopup('@Url.Action("LoadUpdateConfirm", "RolesPermission", new { roleId = data.RoleId })', 'Update Role', 'md'); return false;">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                }
+
+                                @if (permissions.Contains(PermissionConstants.RolesPermissions.ActiveInactive))
+                                {
+
+                                    <a class="lm-action"
+                                       title="@(data.IsActive ? "Deactivate role" : "Activate role")"
+                                       onclick="loadPopup('@Url.Action("LoadActiveInactiveConfirm", "RolesPermission", new { roleId = data.RoleId, isActive = data.IsActive })', 'Role Status Confirmation', 'md'); return false;">
                                         <i class="bi @(data.IsActive ? "bi-toggle-on text-success" : "bi-toggle-off text-danger")"></i>
-                                    </button>
-                                </form>
-                                @* }
- *@
-                                @* @if (permissions.Contains(PermissionConstants.RolesPermissions.Permissions))
-                                { *@
-                                <a asp-controller="RolesPermission"
-                                   asp-action="AssignPermissions"
-                                   asp-route-id="@data.RoleId"
-                                   class="lm-action"
-                                   title="Set module permissions">
-                                    <i class="bi bi-shield-lock"></i>
-                                </a>
-                                @* } *@
+                                    </a>
 
+                                }
+                                @if (permissions.Contains(PermissionConstants.RolesPermissions.Delete))
+                                {
+                                    <a class="lm-action"
+                                       title="Delete Role"
+                                       onclick="loadPopup('@Url.Action("LoadDeleteConfirm", "RolesPermission", new { roleId = data.RoleId })', 'Delete Role', 'md'); return false;">
+                                        <i class="bi bi-trash3 text-danger"></i>
+                                    </a>
+                                }
                             </div>
                         </td>
                     </tr>
@@ -104,7 +103,7 @@
             else
             {
                 <tr>
-                    <td colspan="4" class="lm-empty">
+                    <td colspan="6" class="lm-empty">
                         <strong>No roles found</strong>
                         Try a different search, or add a new role.
                     </td>

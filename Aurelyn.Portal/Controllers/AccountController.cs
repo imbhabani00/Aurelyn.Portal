@@ -183,6 +183,9 @@ namespace Aurelyn.App.Controllers
                     _logger.LogWarning("VerifyOtp: Profile could not be loaded for user {UserId}", token.UserId);
                 }
 
+                var userPermissions = await _userService.GetUserPermissionsAsync();
+                SessionHelper.SetPermissions(HttpContext.Session,userPermissions);
+
                 CookieHelper.SetRefreshTokenCookie(Response, token.RefreshToken, 7);
                 ClearPendingOtp();
 

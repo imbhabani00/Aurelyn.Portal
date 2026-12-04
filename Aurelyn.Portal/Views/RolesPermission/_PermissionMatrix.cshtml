@@ -1,0 +1,259 @@
+﻿@using Aurelyn.Portal.Constants
+@using ShopEase.WebApp.Helpers
+@model Aurelyn.Portal.Models.PermissionViewModel.RoleMatrixViewModel
+
+@{
+    var permissions = SessionHelper.GetPermissions(Context.Session);
+    bool canViewMatrix = permissions.Contains(PermissionConstants.RolesPermissions.Permissions);
+}
+
+<style>
+    .perm-wrap {
+        color: #f1f5f9;
+    }
+
+    .perm-sub {
+        color: #94a3b8;
+        margin-bottom: 18px;
+    }
+
+    .perm-scroll {
+        max-height: 55vh;
+        overflow: auto;
+        border: 1px solid #30394f;
+        border-radius: 12px;
+    }
+
+    .perm-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .perm-table th {
+            position: sticky;
+            top: 0;
+            background: #202940;
+            color: #e2e8f0;
+            font-weight: 600;
+            padding: 14px 12px;
+            text-align: center;
+            z-index: 1;
+        }
+
+            .perm-table th:first-child,
+            .perm-table td:first-child {
+                text-align: left;
+                padding-left: 18px;
+            }
+
+        .perm-table td {
+            padding: 14px 12px;
+            text-align: center;
+            border-top: 1px solid #263049;
+            vertical-align: middle;
+        }
+
+        .perm-table tr:nth-child(even) td {
+            background: rgba(255,255,255,.02);
+        }
+
+        .perm-table input[type=checkbox] {
+            width: 20px;
+            height: 20px;
+            accent-color: #7168e8;
+            cursor: pointer;
+        }
+
+            .perm-table input[type=checkbox]:disabled {
+                opacity: .35;
+                cursor: not-allowed;
+            }
+
+        .perm-table .form-check.form-switch {
+            display: flex;
+            justify-content: center;
+            padding: 0;
+            margin: 0;
+        }
+
+        .perm-table .form-switch .form-check-input {
+            width: 42px;
+            height: 22px;
+            margin: 0;
+        }
+
+    .perm-all-label {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .perm-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    @@media (max-width: 768px) {
+        .perm-scroll {
+            max-height: 60vh;
+        }
+
+        .perm-table {
+            min-width: 750px;
+        }
+    }
+</style>
+
+@if (canViewMatrix)
+{
+    <div class="perm-wrap">
+
+        <p class="perm-sub">
+            Configure module-level action permissions for this role
+        </p>
+
+        <form id="permissionsSaveForm">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="roleId"
+                   value="@Model.Role.RoleId" />
+
+            @* Preserve existing permissions outside the standard matrix *@
+            @foreach (var extra in Model.Permissions.Where(p => !p.IsStandard && p.IsAllowed))
+            {
+                <input type="hidden"
+                       name="permissionIds"
+                       value="@extra.PermissionId" />
+            }
+
+            <div class="perm-scroll">
+
+                <table class="perm-table">
+
+                    <thead>
+                        <tr>
+                            <th>Module Name</th>
+                            <th>View</th>
+                            <th>Add</th>
+                            <th>Edit</th>
+                            <th>Delete</th>
+                            <th>Active / Inactive</th>
+                            <th>Select All</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var module in Model.Permissions
+                            .OrderBy(p => p.DisplayOrder)
+                            .ThenBy(p => p.ModuleName)
+                            .GroupBy(p => p.ModuleId))
+                        {
+                            var name = module.First().ModuleName;
+
+                            var view = module.FirstOrDefault(p => p.ActionCode == "VIEW");
+                            var add = module.FirstOrDefault(p => p.ActionCode == "ADD");
+                            var edit = module.FirstOrDefault(p => p.ActionCode == "EDIT");
+                            var del = module.FirstOrDefault(p => p.ActionCode == "DELETE");
+                            var active = module.FirstOrDefault(p => p.ActionCode == "ACTIVE_INACTIVE");
+
+                            var changeable = new[] { view, add, edit, del, active }
+                                .Where(c => c != null)
+                                .ToList();
+
+                            var allTicked = changeable.Any() &&
+                                            changeable.All(c => c!.IsAllowed);
+
+                            <tr>
+                                <td>@name</td>
+
+                                @foreach (var cell in new[] { view, add, edit, del })
+                                {
+                                    <td>
+                                        @if (cell == null)
+                                        {
+                                            <input type="checkbox" disabled />
+                                        }
+                                        else
+                                        {
+                                            <input type="checkbox"
+                                                   class="perm-check"
+                                                   name="permissionIds"
+                                                   value="@cell.PermissionId"
+                                                   title="@cell.PermissionName"
+                                                   checked="@cell.IsAllowed" />
+                                        }
+                                    </td>
+                                }
+
+                                <td>
+                                    <div class="form-check form-switch">
+                                        @if (active == null)
+                                        {
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   role="switch"
+                                                   disabled />
+                                        }
+                                        else
+                                        {
+                                            <input class="form-check-input perm-check"
+                                                   type="checkbox"
+                                                   role="switch"
+                                                   name="permissionIds"
+                                                   value="@active.PermissionId"
+                                                   title="@active.PermissionName"
+                                                   checked="@active.IsAllowed" />
+                                        }
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <label class="perm-all-label">
+                                        <input type="checkbox"
+                                               class="perm-row-all"
+                                               checked="@allTicked"
+                                               disabled="@(!changeable.Any())" />
+                                        Select All
+                                    </label>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="perm-actions">
+
+                <button type="button"
+                        class="btn btn-role-secondary"
+                        onclick="closePopup()">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        id="permissionsSaveBtn"
+                        class="btn btn-role-primary">
+                    Save Permissions
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+}
+else
+{
+    <div class="perm-wrap">
+        <p class="perm-sub">You do not have permission to view the Permission Matrix.</p>
+    </div>
+}

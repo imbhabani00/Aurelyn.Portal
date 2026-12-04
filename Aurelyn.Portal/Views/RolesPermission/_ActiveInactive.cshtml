@@ -1,0 +1,211 @@
+﻿@model Aurelyn.Portal.Models.PermissionViewModel.RolesViewModel
+
+@{
+    bool isCurrentlyActive = Model.IsActive;
+    int newIsActive = isCurrentlyActive ? 0 : 1;
+
+    string actionText = isCurrentlyActive ? "deactivate" : "activate";
+    string heading = isCurrentlyActive ? "Deactivate Role" : "Activate Role";
+    string buttonText = isCurrentlyActive ? "Yes, Deactivate" : "Yes, Activate";
+    string description = isCurrentlyActive
+        ? "Users assigned to this role may lose access to the system."
+        : "This role will become active and available for assignment again.";
+}
+
+<style>
+    .role-status-container {
+        padding: 24px;
+        color: #f1f5f9;
+    }
+
+    .role-status-card {
+        background: #171e32;
+        border: 1px solid #30394f;
+        border-radius: 14px;
+        padding: 28px;
+    }
+
+    .role-status-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .role-status-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: rgba(245, 158, 11, 0.12);
+        color: #fbbf24;
+        font-size: 22px;
+    }
+
+        .role-status-icon.activate {
+            background: rgba(34, 197, 94, 0.12);
+            color: #4ade80;
+        }
+
+    .role-status-title {
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 650;
+        margin: 0;
+    }
+
+    .role-status-subtitle {
+        color: #94a3b8;
+        font-size: 13px;
+        margin: 4px 0 0;
+    }
+
+    .role-status-message {
+        background: #202940;
+        border: 1px solid #30394f;
+        border-radius: 10px;
+        padding: 18px;
+        margin-top: 20px;
+    }
+
+        .role-status-message p {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .role-status-message strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+    .role-status-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 14px;
+        line-height: 1.6;
+    }
+
+        .role-status-note i {
+            color: #fbbf24;
+            margin-top: 2px;
+        }
+
+    .role-status-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 22px;
+        border-top: 1px solid #30394f;
+    }
+
+    .btn-role-primary {
+        background: #7168e8;
+        border: none;
+        color: #ffffff;
+        padding: 11px 22px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background 0.2s ease;
+    }
+
+        .btn-role-primary:hover {
+            background: #5e55d5;
+            color: #ffffff;
+        }
+
+    .btn-role-secondary {
+        background: #29334b;
+        border: 1px solid #414d68;
+        color: #dbe3f0;
+        padding: 11px 22px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+        .btn-role-secondary:hover {
+            background: #36425c;
+            color: #ffffff;
+        }
+
+    @@media (max-width: 576px) {
+        .role-status-container {
+            padding: 12px;
+        }
+
+        .role-status-card {
+            padding: 18px;
+        }
+
+        .role-status-actions {
+            flex-direction: column-reverse;
+        }
+
+            .role-status-actions button {
+                width: 100%;
+            }
+    }
+</style>
+
+<div class="role-status-container">
+    <div class="role-status-card">
+        <div class="role-status-header">
+            <div class="role-status-icon @(isCurrentlyActive ? "" : "activate")">
+                <i class="bi @(isCurrentlyActive ? "bi-exclamation-triangle" : "bi-check-circle")"></i>
+            </div>
+
+            <div>
+                <h5 class="role-status-title">@heading</h5>
+                <p class="role-status-subtitle">
+                    Please review this action before proceeding.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="role-status-message">
+
+            <p>
+                Are you sure you want to @actionText the role
+                <strong>@Model.RoleName</strong>?
+            </p>
+
+            <div class="role-status-note">
+                <i class="bi bi-info-circle"></i>
+                <span>@description</span>
+            </div>
+
+        </div>
+
+        <form id="roleActiveInactiveForm">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" id="RoleId" name="RoleId" value="@Model.RoleId" />
+            <input type="hidden" id="roleNewIsActive" name="isActive" value="@(Model.IsActive ? "false" : "true")" />
+
+            <div class="role-status-actions">
+
+                <button type="button"
+                        class="btn btn-role-secondary"
+                        onclick="closePopup()">
+                    Cancel
+                </button>
+                <button type="submit"
+                        id="roleActiveInactiveBtn"
+                        class="btn btn-role-primary">
+                    <i class="bi bi-check-circle me-1"></i>
+                    @buttonText
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

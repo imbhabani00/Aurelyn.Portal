@@ -24,8 +24,16 @@
         public int TotalCount { get; set; }
     }
 
-    public class UserPermissionModel
+    #region UserPermisisonsViewModel
+    public class UserPermisisonsViewModel
     {
         public string PermissionCode { get; set; }
+        public string ModuleCode { get; set; }
     }
+    public class UserPermisisonsViewModelList
+    {
+        public List<UserPermisisonsViewModel> UserPermisisons { get; set; }
+        public int TotalCount { get; set; }
+    }
+    #endregion
 }

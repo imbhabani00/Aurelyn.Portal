@@ -1,4 +1,6 @@
-﻿@{
+﻿@using Aurelyn.Portal.Constants
+@using ShopEase.WebApp.Helpers
+@{
     var activeMenu = ViewData["ActiveMenu"]?.ToString() ?? "Dashboard";
     var userName = ViewData["UserFullName"]?.ToString() ?? "Aurelyn Admin";
     var userRole = ViewData["RoleName"]?.ToString() ?? "Administrator";
@@ -10,6 +12,9 @@
     }
     var profilePicture = ViewData["ProfilePicturePath"]?.ToString() ?? Context.Session.GetString("ProfilePicture");
     var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+
+    var permissions = SessionHelper.GetPermissions(Context.Session);
+
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -109,10 +114,13 @@
                         </svg>
                         <span>Leavs &amp; Permission</span>
                     </a>
-                    <a asp-controller="RolesPermission" asp-action="Index" class="au-nav-link @(activeMenu == "Roles" ? "active" : "")">
-                        <svg><use href="#au-shield" /></svg>
-                        <span>Roles &amp; Permissions</span>
-                    </a>
+                    @if (permissions.Contains(PermissionConstants.RolesPermissions.View))
+                    {
+                        <a asp-controller="RolesPermission" asp-action="Index" class="au-nav-link @(activeMenu == "Roles" ? "active" : "")">
+                            <svg><use href="#au-shield" /></svg>
+                            <span>Roles &amp; Permissions</span>
+                        </a>
+                    }
                     <a asp-controller="Notifications" asp-action="Index" class="au-nav-link @(activeMenu == "Notifications" ? "active" : "")">
                         <svg><use href="#au-bell" /></svg>
                         <span>Notifications</span>
