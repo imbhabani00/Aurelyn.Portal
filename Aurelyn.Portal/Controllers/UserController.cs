@@ -25,6 +25,9 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
+        #region Index
+        #endregion
+
         #region Profile GET
 
         [HttpGet]
@@ -149,6 +152,15 @@ namespace Aurelyn.App.Controllers
                 data.Status = false; data.Message = "An error occurred. Please try again.";
             }
             return new ObjectResult(data);
+        }
+        #endregion
+
+        #region GetUserPermissions
+        [HttpGet]
+        public async Task<IActionResult> GetUserPermissions()
+        {
+            var permissions = await _userService.GetUserPermissionsAsync();
+            return new ObjectResult(permissions);
         }
         #endregion
     }

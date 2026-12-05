@@ -15,6 +15,7 @@ namespace Aurelyn.Portal.Service.User
         Task<ApiResponse> ChangePasswordAsync(ChangePasswordViewModel model);
         Task<ApiResponse> UpdateProfileAsync(UserProfileUpdateRequest mdodel);
         Task<ApiResponse> UpdateProfilePictureAsync(IFormFile? file);
+        Task<UserPermisisonsViewModelList> GetUserPermissionsAsync();
     }
     #endregion
 
@@ -172,6 +173,46 @@ namespace Aurelyn.Portal.Service.User
                 Log.Logger.Error(ex, "Profile picture update error");
                 return new ApiResponse { Status = false, Message = "An error occurred. Please try again." };
             }   
+        }
+        #endregion
+
+        #region GetUserPermissions
+        public async Task<UserPermisisonsViewModelList> GetUserPermissionsAsync()
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/users-permissions";
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    Log.Logger.Error("GetUserPermissionsAsync NULL #1: DoHttpGet returned null (token missing in session, or request threw)");
+                    return new UserPermisisonsViewModelList();
+                }
+                var content = await response.Content.ReadAsStringAsync();
+                if (!response.IsSuccessStatusCode)
+                {
+                    Log.Logger.Error("GetUserPermissionsAsync failed: {StatusCode} - {Content}", response.StatusCode, content);
+                    return new UserPermisisonsViewModelList();
+                }
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+                if (apiResponse == null || apiResponse.Status != true)
+                {
+                    Log.Logger.Error("GetUserPermissionsAsync failed: API response is null or status is false");
+                    return new UserPermisisonsViewModelList();
+                }
+                if (apiResponse.Response == null)
+                {
+                    Log.Logger.Error("GetUserPermissionsAsync failed: API response is null");
+                    return new UserPermisisonsViewModelList();
+                }
+                return JsonConvert.DeserializeObject<UserPermisisonsViewModelList>(apiResponse.Response.ToString()!)
+                       ?? new UserPermisisonsViewModelList();
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "GetUserPermissionsAsync error");
+                return new UserPermisisonsViewModelList();
+            }
         }
         #endregion
     }
