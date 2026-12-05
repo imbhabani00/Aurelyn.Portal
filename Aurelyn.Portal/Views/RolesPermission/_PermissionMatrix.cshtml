@@ -8,103 +8,53 @@
 }
 
 <style>
-    .perm-wrap {
-        color: #f1f5f9;
-    }
+.btn-role-primary,
+.btn-role-secondary {
+    min-width: 130px;
+    height: 42px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+}
 
-    .perm-sub {
-        color: #94a3b8;
-        margin-bottom: 18px;
-    }
+.btn-role-primary { background: #7168e8; border: 1px solid #7168e8; color: #fff; }
+.btn-role-primary:hover { background: #5e55d5; border-color: #5e55d5; color: #fff; }
+.btn-role-primary:disabled { opacity: .6; cursor: not-allowed; }
 
-    .perm-scroll {
-        max-height: 55vh;
-        overflow: auto;
-        border: 1px solid #30394f;
-        border-radius: 12px;
-    }
+.btn-role-secondary { background: #29334b; border: 1px solid #414d68; color: #dbe3f0; }
+.btn-role-secondary:hover { background: #36425c; color: #fff; }
 
-    .perm-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
+.perm-wrap { color: #f1f5f9; }
+.perm-sub { color: #94a3b8; margin-bottom: 18px; }
+.perm-note { color: #fbbf24; font-size: 13px; margin-bottom: 12px; }
 
-        .perm-table th {
-            position: sticky;
-            top: 0;
-            background: #202940;
-            color: #e2e8f0;
-            font-weight: 600;
-            padding: 14px 12px;
-            text-align: center;
-            z-index: 1;
-        }
+.perm-scroll { max-height: 55vh; overflow: auto; border: 1px solid #30394f; border-radius: 12px; }
+.perm-table { width: 100%; border-collapse: collapse; }
+.perm-table th { position: sticky; top: 0; z-index: 1; background: #202940; color: #e2e8f0; font-weight: 600; padding: 14px 12px; text-align: center; white-space: nowrap; }
+.perm-table td { padding: 14px 12px; text-align: center; border-top: 1px solid #263049; vertical-align: middle; }
+.perm-table th:first-child, .perm-table td:first-child { text-align: left; padding-left: 18px; }
+.perm-table tbody tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+.perm-table tbody tr:hover td { background: rgba(113,104,232,.07); }
 
-            .perm-table th:first-child,
-            .perm-table td:first-child {
-                text-align: left;
-                padding-left: 18px;
-            }
+.perm-table input[type=checkbox] { width: 20px; height: 20px; accent-color: #7168e8; cursor: pointer; }
+.perm-table input[type=checkbox]:disabled { opacity: .35; cursor: not-allowed; }
+.perm-table .form-check.form-switch { display: flex; justify-content: center; padding: 0; margin: 0; }
+.perm-table .form-switch .form-check-input { width: 42px; height: 22px; margin: 0; }
+.perm-all-label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; white-space: nowrap; }
 
-        .perm-table td {
-            padding: 14px 12px;
-            text-align: center;
-            border-top: 1px solid #263049;
-            vertical-align: middle;
-        }
+.perm-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #30394f; }
 
-        .perm-table tr:nth-child(even) td {
-            background: rgba(255,255,255,.02);
-        }
-
-        .perm-table input[type=checkbox] {
-            width: 20px;
-            height: 20px;
-            accent-color: #7168e8;
-            cursor: pointer;
-        }
-
-            .perm-table input[type=checkbox]:disabled {
-                opacity: .35;
-                cursor: not-allowed;
-            }
-
-        .perm-table .form-check.form-switch {
-            display: flex;
-            justify-content: center;
-            padding: 0;
-            margin: 0;
-        }
-
-        .perm-table .form-switch .form-check-input {
-            width: 42px;
-            height: 22px;
-            margin: 0;
-        }
-
-    .perm-all-label {
-        display: inline-flex;
-        gap: 8px;
-        align-items: center;
-        cursor: pointer;
-    }
-
-    .perm-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 12px;
-        margin-top: 20px;
-    }
-
-    @@media (max-width: 768px) {
-        .perm-scroll {
-            max-height: 60vh;
-        }
-
-        .perm-table {
-            min-width: 750px;
-        }
-    }
+@@media (max-width: 768px) {
+    .perm-scroll { max-height: 60vh; }
+    .perm-table { min-width: 760px; }
+    .perm-actions .btn { flex: 1; }
+}
 </style>
 
 @if (canViewMatrix)
@@ -115,26 +65,15 @@
             Configure module-level action permissions for this role
         </p>
 
+        
         <form id="permissionsSaveForm">
 
             @Html.AntiForgeryToken()
 
-            <input type="hidden"
-                   name="roleId"
-                   value="@Model.Role.RoleId" />
-
-            @* Preserve existing permissions outside the standard matrix *@
-            @foreach (var extra in Model.Permissions.Where(p => !p.IsStandard && p.IsAllowed))
-            {
-                <input type="hidden"
-                       name="permissionIds"
-                       value="@extra.PermissionId" />
-            }
+            <input type="hidden" id="RoleId" value="@Model.Role.RoleId" />
 
             <div class="perm-scroll">
-
                 <table class="perm-table">
-
                     <thead>
                         <tr>
                             <th>Module Name</th>
@@ -148,7 +87,6 @@
                     </thead>
 
                     <tbody>
-
                         @foreach (var module in Model.Permissions
                             .OrderBy(p => p.DisplayOrder)
                             .ThenBy(p => p.ModuleName)
@@ -195,16 +133,14 @@
                                     <div class="form-check form-switch">
                                         @if (active == null)
                                         {
-                                            <input class="form-check-input"
-                                                   type="checkbox"
-                                                   role="switch"
+                                            <input type="checkbox"
+                                                   class="form-check-input"
                                                    disabled />
                                         }
                                         else
                                         {
-                                            <input class="form-check-input perm-check"
-                                                   type="checkbox"
-                                                   role="switch"
+                                            <input type="checkbox"
+                                                   class="form-check-input perm-check"
                                                    name="permissionIds"
                                                    value="@active.PermissionId"
                                                    title="@active.PermissionName"
@@ -224,15 +160,11 @@
                                 </td>
                             </tr>
                         }
-
                     </tbody>
-
                 </table>
-
             </div>
 
             <div class="perm-actions">
-
                 <button type="button"
                         class="btn btn-role-secondary"
                         onclick="closePopup()">
@@ -244,10 +176,10 @@
                         class="btn btn-role-primary">
                     Save Permissions
                 </button>
-
             </div>
 
         </form>
+
 
     </div>
 }

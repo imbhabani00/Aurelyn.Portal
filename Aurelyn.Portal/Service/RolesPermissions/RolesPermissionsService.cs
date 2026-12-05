@@ -17,6 +17,7 @@ namespace Aurelyn.Portal.Service.RolesPermissions
         Task<ApiResponse> RoleDeleteAsync(int roleId);
         Task<ApiResponse> RoleActiveInactiveAsync(int roleId, bool isActive);
         Task<RoleMatrixViewModel> PermissionMatrixAsync(int roleId);
+        Task<ApiResponse> PermissionsSaveAsync(PermissionsRequest permissionsRequest);
     }
     #endregion
 
@@ -239,6 +240,31 @@ namespace Aurelyn.Portal.Service.RolesPermissions
                 Log.Logger.Error(ex, "Error occurred while fetching permission matrix.");
             }
             return data;
+        }
+        #endregion
+
+        #region PermissionsSaveAsync
+        public async Task<ApiResponse> PermissionsSaveAsync(PermissionsRequest  permissionsRequest)
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/rolespermissions/permission-matrix-save";
+                var response = await DoHttpPost(endpoint, permissionsRequest, useAuth: true);
+                if (response == null)
+                    return new ApiResponse { Status = false, Message = "Unable to reach the server." };
+                var content = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<ApiResponse>(content)
+                    ?? new ApiResponse { Status = false, Message = "No response from server" };
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "Permission save error");
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = "Error occurred"
+                };
+            }
         }
         #endregion
     }

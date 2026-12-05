@@ -25,6 +25,9 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
+        #region Index
+        #endregion
+
         #region Profile GET
 
         [HttpGet]

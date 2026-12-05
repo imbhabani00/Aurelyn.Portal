@@ -36,6 +36,7 @@ namespace Aurelyn.Portal.Models.PermissionViewModel
         public string? Description { get; set; }
         [Range(1, int.MaxValue, ErrorMessage = "Please select a Role Type")]
         public int? RoleTypeId { get; set; }
+        public string? PermissionIds { get; set; }
     }
     #endregion
 
@@ -70,6 +71,12 @@ namespace Aurelyn.Portal.Models.PermissionViewModel
     {
         public RoleMatrixHeaderViewModel Role { get; set; } = new();
         public List<PermissionRowViewModel> Permissions { get; set; } = new();
+    }
+
+    public class PermissionsRequest
+    {
+        public int RoleId { get; set; }
+        public string? PermissionIds { get; set; }
     }
     #endregion
 }

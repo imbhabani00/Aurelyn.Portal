@@ -15,11 +15,8 @@
             showError('Password is required.');
             return false;
         }
-
         setButtonLoading(loginBtn, true);
-
         var formData = new FormData(loginForm[0]);
-
         $.ajax({
             url: '/Account/Login',
             type: 'POST',
@@ -31,32 +28,21 @@
             },
             success: function (response) {
                 if (response.status === true) {
-
                     showSuccess(response.message || 'OTP sent successfully');
-
                     if (response.returnUrl) {
                         setTimeout(function () {
                             window.location.href = response.returnUrl;
                         }, 500);
                     }
-
                 } else {
-
                     showError(response.message || 'Login failed');
-
                     setButtonLoading(loginBtn, false);
                 }
             },
-
             error: function (xhr) {
-
-                console.log('Login Error:', xhr.status, xhr.responseText);
-
                 setButtonLoading(loginBtn, false);
-
                 showError('Login failed. Please try again.');
             }
         });
     });
-
 });

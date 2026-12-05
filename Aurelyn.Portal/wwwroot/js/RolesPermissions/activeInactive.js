@@ -1,16 +1,9 @@
 ﻿$(document).on("submit", "#roleActiveInactiveForm", function (e) {
     e.preventDefault();
-
     var button = $("#roleActiveInactiveBtn");
-
     var roleId = $("#RoleId").val();
     var isActive = $("#roleNewIsActive").val();
-
-    console.log("RoleId:", roleId);
-    console.log("IsActive:", isActive);
-
     setButtonLoading(button, true, "Processing...");
-
     $.ajax({
         url: "/RolesPermission/ActiveInactive",
         type: "POST",

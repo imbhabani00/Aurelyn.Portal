@@ -30,7 +30,6 @@ function RolesPermissionList() {
             if (window.toastr) {
                 toastr.error("Unable to load roles. Please try again.");
             }
-            console.log("Error fetching roles: " + error);
         }
     });
 }

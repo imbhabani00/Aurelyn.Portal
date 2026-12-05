@@ -1,10 +1,8 @@
 ﻿$(document).on("change", "#RoleTypeId", function () {
-    debugger
     $(this).valid();
 });
 
 $(document).on("submit", "#roleUpdateForm", function (e) {
-    debugger
     e.preventDefault();
     var form = $(this);
     var button = $("#roleUpdateBtn");

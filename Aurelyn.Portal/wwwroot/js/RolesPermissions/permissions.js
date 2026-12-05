@@ -1,77 +1,55 @@
-﻿$(function () {
-    $(document).on("change", ".perm-row-all", function () {
+﻿$(document).on("change", ".perm-row-all", function () {
+    var row = $(this).closest("tr");
+    var isChecked = $(this).is(":checked");
+    row.find(".perm-check:not(:disabled)")
+        .prop("checked", isChecked);
+});
 
-        var row = $(this).closest("tr");
-        var isChecked = $(this).is(":checked");
+$(document).on("change", ".perm-check", function () {
+    var row = $(this).closest("tr");
+    var checkboxes = row.find(".perm-check:not(:disabled)");
+    var checkedCount = checkboxes.filter(":checked").length;
+    row.find(".perm-row-all").prop(
+        "checked",
+        checkboxes.length > 0 && checkedCount === checkboxes.length
+    );
+});
 
-        row.find(".perm-check:not(:disabled)").prop("checked", isChecked);
+$(document).on("submit", "#permissionsSaveForm", function (e) {
+    e.preventDefault();
+    var roleId = $("#RoleId").val();
+    var permissionIds = $(".perm-check:checked")
+        .map(function () {
+            return $(this).val();
+        }).get();
+    permissionIds = permissionIds.join(",");
+    button = $("#permissionsSaveBtn");
+    if (button.prop("disabled")) return;
+    setButtonLoading(button, true, "Saving...");
+    $.ajax({
+        url: "/RolesPermission/PermissionsSave",
+        type: "POST",
+        data: {
+            RoleId: roleId,
+            PermissionIds: permissionIds
+        },
+        success: function (response) {
 
-    });
+            setButtonLoading(button, false);
 
-    $(document).on("change", ".perm-check", function () {
-
-        var row = $(this).closest("tr");
-
-        if (!row.length) return;
-
-        var boxes = row.find(".perm-check:not(:disabled)");
-        var selectAll = row.find(".perm-row-all");
-
-        if (selectAll.length) {
-            selectAll.prop(
-                "checked",
-                boxes.length > 0 &&
-                boxes.filter(":checked").length === boxes.length
-            );
-        }
-
-    });
-
-    $(document).on("submit", "#permissionsSaveForm", function (e) {
-
-        e.preventDefault();
-
-        var button = $("#permissionsSaveBtn");
-
-        if (button.prop("disabled")) return;
-
-        setButtonLoading(button, true, "Saving...");
-
-        $.ajax({
-            url: "/RolesPermission/SavePermissions",
-            type: "POST",
-            data: new FormData(this),
-            processData: false,
-            contentType: false,
-
-            success: function (response) {
-
-                setButtonLoading(button, false);
-
-                if (response.status === true) {
-
-                    showSuccess(response.message);
-
-                    closePopup();
-
-                    RolesPermissionList();
-
-                } else {
-
-                    showError(response.message);
-
-                }
-            },
-
-            error: function () {
-
-                setButtonLoading(button, false);
-
-                showError("Unable to save permissions. Please try again.");
-
+            if (response.status === true) {
+                showSuccess(response.message);
+                closePopup();
+                RolesPermissionList();
+            } else {
+                showError(response.message);
             }
-        });
+        },
+        error: function (xhr) {
 
+            setButtonLoading(button, false);
+
+            showError("Unable to save permissions. Please try again.");
+        }
     });
-
 });

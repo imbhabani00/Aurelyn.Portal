@@ -175,5 +175,26 @@ namespace Aurelyn.App.Controllers
             return PartialView("_PermissionMatrix", model);
         }
         #endregion
+
+        #region PermissionsSave
+        [HttpPost]
+        public async Task<IActionResult> PermissionsSave(PermissionsRequest permissionsRequest)
+        {
+            var apiResponse = new ApiResponse();
+            try
+            {
+                apiResponse = await _rolesPermissionService.PermissionsSaveAsync(permissionsRequest);
+                if (apiResponse == null)
+                {
+                    apiResponse = new ApiResponse();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RolesPermissionController.Permissions save error");
+            }
+            return new ObjectResult(apiResponse);
+        }
+        #endregion
     }
 }
