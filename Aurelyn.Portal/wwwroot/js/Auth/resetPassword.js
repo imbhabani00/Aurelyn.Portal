@@ -7,18 +7,14 @@
     var defaultSub = "We'll email a 6-digit code to your registered address.";
     var strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/;
 
-    // STEP 1: email -> code sent
     sendCodeForm.on('submit', function (e) {
         e.preventDefault();
-
         var email = $('#resetEmail').val();
         if (!email || !email.trim()) {
             showError('Email address is required.');
             return false;
         }
-
         setButtonLoading(sendBtn, true);
-
         $.ajax({
             url: '/Account/SendResetCode',
             type: 'POST',
@@ -27,7 +23,6 @@
             processData: false,
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
             success: function (response) {
-                debugger
                 setButtonLoading(sendBtn, false);
 
                 if (response.status === true) {
@@ -45,14 +40,12 @@
                 }
             },
             error: function (xhr) {
-                console.log('SendResetCode Error:', xhr.status, xhr.responseText);
                 setButtonLoading(sendBtn, false);
                 showError('Unable to send the code. Please try again.');
             }
         });
     });
 
-    // STEP 2: code + new password -> reset
     resetForm.on('submit', function (e) {
         e.preventDefault();
 
@@ -90,21 +83,18 @@
                 }
             },
             error: function (xhr) {
-                console.log('ResetPassword Error:', xhr.status, xhr.responseText);
                 setButtonLoading(resetBtn, false);
                 showError('Unable to reset the password. Please try again.');
             }
         });
     });
 
-    // "Send again": back to step 1
     $('#useAnotherEmail').on('click', function () {
         resetForm.hide();
         sendCodeForm.show();
         resetSub.text(defaultSub);
     });
 
-    // Code field accepts digits only
     $('input[name="Code"]').on('input', function () {
         this.value = this.value.replace(/\D/g, '');
     });

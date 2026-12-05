@@ -27,7 +27,6 @@
             processData: false,
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
             success: function (response) {
-                debugger
                 if (response.status === true) {
                     showSuccess(response.message || 'Account created.');
                     if (response.returnUrl) {
@@ -41,7 +40,6 @@
                 }
             },
             error: function (xhr) {
-                console.log('Register Error:', xhr.status, xhr.responseText);
                 setButtonLoading(registerBtn, false);
                 showError('Registration failed. Please try again.');
             }

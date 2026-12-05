@@ -58,10 +58,10 @@ namespace ShopEase.WebApp.Helpers
 
         #region Permissions
         public static void SetPermissions(
-            ISession session,
-            List<UserPermissionModel> permissions)
+         ISession session,
+         UserPermisisonsViewModelList permissions)
         {
-            var permissionCodes = permissions?
+            var permissionCodes = permissions?.UserPermisisons?
                 .Select(x => x.PermissionCode)
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
