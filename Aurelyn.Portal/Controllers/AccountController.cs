@@ -34,7 +34,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region Login GET (Sign in + Sign up page)
+        #region Login GET
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
@@ -45,7 +45,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region Login POST (Step 1: email + password -> OTP sent)
+        #region Login POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
@@ -78,7 +78,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region Register POST (Sign up -> OTP sent)
+        #region Register POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
@@ -106,7 +106,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region VerifyOtp GET (2-step verification page)
+        #region VerifyOtp GET
         [HttpGet]
         public IActionResult VerifyOtp()
         {
@@ -118,7 +118,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region VerifyOtp POST (Step 2: code -> tokens -> signed in)
+        #region VerifyOtp POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyOtp(OtpViewModel model)
@@ -244,7 +244,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region ResetPassword GET (request code + set new password page)
+        #region ResetPassword GET
         [HttpGet]
         public IActionResult ResetPassword()
         {
@@ -252,7 +252,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region SendResetCode POST (Step 1: email -> code sent)
+        #region SendResetCode POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendResetCode(ForgotPasswordViewModel model)
@@ -274,7 +274,7 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
-        #region ResetPassword POST (Step 2: code + new password)
+        #region ResetPassword POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)

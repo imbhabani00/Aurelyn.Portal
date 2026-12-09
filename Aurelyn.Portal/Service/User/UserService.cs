@@ -16,6 +16,7 @@ namespace Aurelyn.Portal.Service.User
         Task<ApiResponse> UpdateProfileAsync(UserProfileUpdateRequest mdodel);
         Task<ApiResponse> UpdateProfilePictureAsync(IFormFile? file);
         Task<UserPermisisonsViewModelList> GetUserPermissionsAsync();
+        Task<ApiResponse> InviteUserAsync(InviteUserViewModel model);
     }
     #endregion
 
@@ -215,5 +216,29 @@ namespace Aurelyn.Portal.Service.User
             }
         }
         #endregion
+
+        #region InviteUserAsync
+        public async Task<ApiResponse> InviteUserAsync(InviteUserViewModel model)
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/invite";
+                var response = await DoHttpPost(endpoint, model, useAuth: true);
+                if (response == null)
+                {
+                    return new ApiResponse { Status = false, Message = "Unable to reach the server." };
+                }
+                var content = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<ApiResponse>(content) ?? new ApiResponse { Status = false, Message = "Invalid server response." };
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "InviteUserAsync error");
+                return new ApiResponse { Status = false, Message = "An error occurred. Please try again." };
+            }
+        }
+        #endregion
+
+
     }
 }
