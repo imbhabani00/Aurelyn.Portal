@@ -1,0 +1,49 @@
+﻿@{
+    ViewBag.Title = "Appointments";
+    ViewData["ActiveMenu"] = "Appointments";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/list-module.css" asp-append-version="true" />
+}
+
+<div class="lm-header">
+    <div>
+        <h2>Appointments</h2>
+        <p>Create and manage appointments.</p>
+    </div>
+
+    <a class="lm-btn-primary"
+       onclick="loadPopup('@Url.Action("LoadCreateConfirm", "Appointments")', 'Create Appointment', 'md'); return false;">
+        <i class="bi bi-plus-lg"></i> Add appointment
+    </a>
+</div>
+
+<div class="lm-card">
+
+    <div class="lm-toolbar">
+        <div class="lm-search">
+            <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-4-4" />
+            </svg>
+
+            <input type="search"
+                   id="appointmentSearchInput"
+                   placeholder="Search by appointment name or description"
+                   aria-label="Search appointments"
+                   autocomplete="off" />
+        </div>
+    </div>
+
+    <div id="appointmentsList"></div>
+</div>
+
+<input type="hidden" id="hdn_AppointmentSortParameter" value="AppointmentDate" />
+<input type="hidden" id="hdn_AppointmentSortDirection" value="ASC" />
+<input type="hidden" id="hdn_AppointmentPage" value="1" />
+<input type="hidden" id="hdn_AppointmentPageSize" value="" />
+
+@section Scripts {
+    <script src="~/js/appointments/index.js" asp-append-version="true"></script>
+}

@@ -20,6 +20,22 @@ namespace Aurelyn.Portal.Controllers
         }
         #endregion
 
+        #region GetRoles
+        public async Task<IActionResult> GetRoles()
+        {
+            var result = new LookUpListViewModel();
+            try
+            {
+                result = await _lookUpService.GetRolesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LookUpController.GetRoles error");
+            }
+            return new ObjectResult(result);
+        }
+        #endregion
+
         #region GetRolesTypes
         public async Task<IActionResult> GetRolesTypes()
         {

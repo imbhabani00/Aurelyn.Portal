@@ -5,6 +5,7 @@ using Aurelyn.Portal.Models.User;
 using Ecommerce.Web.Services.Base;
 using Newtonsoft.Json;
 using Serilog;
+using System.Text;
 
 namespace Aurelyn.Portal.Service.User
 {
@@ -16,6 +17,8 @@ namespace Aurelyn.Portal.Service.User
         Task<ApiResponse> UpdateProfileAsync(UserProfileUpdateRequest mdodel);
         Task<ApiResponse> UpdateProfilePictureAsync(IFormFile? file);
         Task<UserPermisisonsViewModelList> GetUserPermissionsAsync();
+        Task<ApiResponse> InviteUserAsync(InviteUserViewModel model);
+        Task<UsersViewModelList> GetUsersAsync(UserSortWithPageParameters userSortWithPageParameters);
     }
     #endregion
 
@@ -213,6 +216,87 @@ namespace Aurelyn.Portal.Service.User
                 Log.Logger.Error(ex, "GetUserPermissionsAsync error");
                 return new UserPermisisonsViewModelList();
             }
+        }
+        #endregion
+
+        #region InviteUserAsync
+        public async Task<ApiResponse> InviteUserAsync(InviteUserViewModel model)
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/invite";
+                var response = await DoHttpPost(endpoint, model, useAuth: true);
+                if (response == null)
+                {
+                    return new ApiResponse { Status = false, Message = "Unable to reach the server." };
+                }
+                var content = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<ApiResponse>(content) ?? new ApiResponse { Status = false, Message = "Invalid server response." };
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "InviteUserAsync error");
+                return new ApiResponse { Status = false, Message = "An error occurred. Please try again." };
+            }
+        }
+        #endregion
+
+        #region GetUsersAsync
+        public async Task<UsersViewModelList> GetUsersAsync(UserSortWithPageParameters userSortWithPageParameters)
+        {
+            var data = new UsersViewModelList();
+            try
+            {
+                if (userSortWithPageParameters.PageNumber == null || userSortWithPageParameters.PageNumber < 1)
+                    userSortWithPageParameters.PageNumber = 1;
+                if (userSortWithPageParameters.PageSize == null || userSortWithPageParameters.PageSize < 1)
+                    userSortWithPageParameters.PageSize = 10;
+
+                var queryBuilder = new StringBuilder();
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/list?");
+                queryBuilder.Append($"PageNumber={userSortWithPageParameters.PageNumber}&");
+                queryBuilder.Append($"PageSize={userSortWithPageParameters.PageSize}&");
+                queryBuilder.Append($"SortParameter={userSortWithPageParameters.SortParameter}&");
+                queryBuilder.Append($"SortDirection={userSortWithPageParameters.SortDirection}&");
+                queryBuilder.Append($"SearchString={userSortWithPageParameters.SearchString}&");
+                queryBuilder.Append($"IsActive={userSortWithPageParameters.IsActive}");
+                var endpoint = queryBuilder.ToString();
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    Log.Logger.Error("GetUsers: DoHttpGet returned null (token missing in session, or request threw)");
+                    return data;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+
+                if (apiResponse is { Status: true, Response: not null })
+                {
+                    var result = JsonConvert.DeserializeObject<UsersViewModelList>(apiResponse.Response.ToString()!);
+                    if (result != null)
+                    {
+                        data = result;
+                        data.Users ??= new();
+                        data.TotalCount = result.TotalCount;
+
+                        data.Pager = new Pager(
+                            userSortWithPageParameters.PageNumber,
+                            userSortWithPageParameters.PageSize,
+                            result.TotalCount
+                        );
+                    }
+                }
+                else
+                {
+                    Log.Logger.Error("GetUsers: Status false or empty response. Message: {Msg}", apiResponse?.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "GetUsersAsync error");
+            }
+            return data;
         }
         #endregion
     }

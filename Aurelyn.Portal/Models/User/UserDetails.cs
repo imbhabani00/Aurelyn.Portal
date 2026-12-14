@@ -1,4 +1,6 @@
-﻿namespace Aurelyn.Portal.Models.User
+﻿using Aurelyn.Portal.Models.Common;
+
+namespace Aurelyn.Portal.Models.User
 {
     #region UserDetails
     public class UserDetails
@@ -52,6 +54,31 @@
     public class UpdateProfilePictureRequest
     {
         public string? ProfilePictureKey { get; set; }
+    }
+    #endregion
+
+    #region UsersViewModel
+    public class UsersViewModel
+    {
+        public int UserId { get; set; }
+        public string UserName { get; set; }
+        public string Email { get; set; }
+        public string RoleName { get; set; }
+        public bool IsActive { get; set; }
+        public string Address { get; set; }
+        public DateTime? LockedUntil { get; set; }
+        public string CreatedBy { get; set; }
+        public DateTime? CreatedDate { get; set; }
+        public string ModifiedBy { get; set; }
+        public DateTime? ModifiedDate { get; set; }
+        public string Initials { get; set; }
+    }
+
+    public class UsersViewModelList
+    {
+        public List<UsersViewModel> Users { get; set; }
+        public int TotalCount { get; set; }
+        public Pager Pager { get; set; }
     }
     #endregion
 }

@@ -1,0 +1,125 @@
+﻿@using ShopEase.WebApp.Helpers
+@model Aurelyn.Portal.Models.User.UsersViewModelList
+
+@{
+    var permissions = SessionHelper.GetPermissions(Context.Session);
+}
+
+<div class="lm-table-wrap">
+    <table class="lm-table">
+        <thead>
+            <tr>
+                <th class="sortable" data-sort="UserName">User Name<span class="sort-icon"></span></th>
+                <th class="sortable" data-sort="Email">Email<span class="sort-icon"></span></th>
+                <th class="sortable" data-sort="RoleName">Role Name<span class="sort-icon"></span></th>
+                <th class="sortable" data-sort="IsActive">Status<span class="sort-icon"></span></th>
+                <th class="sortable" data-sort="Address">Address<span class="sort-icon"></span></th>
+                <th>Locked Until<span class="sort-icon"></span></th>
+                <th>Created By<span class="sort-icon"></span></th>
+                <th>Created Date<span class="sort-icon"></span></th>
+                <th>Modified By<span class="sort-icon"></span></th>
+                <th>Modified Date<span class="sort-icon"></span></th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (Model?.Users != null && Model.Users.Any())
+            {
+                foreach (var data in Model.Users)
+                {
+                    <tr>
+                        <td>
+                            <div class="lm-primary-cell">
+                                <div class="lm-avatar">@data.Initials</div>
+                                <div>
+                                    <span class="lm-title">@(data.UserName ?? "N/A")</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@(data.Email ?? "N/A")</td>
+                        <td>
+                            @(data.RoleName ?? "N/A")
+                        </td>
+
+                        <td>
+                            <span class="badge rounded-pill @(data.IsActive ? "bg-primary" : "bg-danger")">
+                                @(data.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+
+                        <td>
+                            @(data.Address ?? "N/A")
+                        </td>
+
+                        <td>
+                            @(data.LockedUntil.HasValue ? data.LockedUntil : "N/A")
+                        </td>
+
+                        <td>
+                            @(data.CreatedBy ?? "N/A")
+                        </td>
+
+                        <td>
+                            @(data.CreatedDate.HasValue ? data.CreatedDate : "N/A")
+                        </td>
+
+                        <td>
+                            @(data.ModifiedBy ?? "N/A")
+                        </td>
+
+                        <td>
+                            @(data.ModifiedDate.HasValue ?data.ModifiedDate : "N/A")
+                        </td>
+
+                        <td>
+                            <div class="lm-actions">
+                                @* @if (permissions.Contains(PermissionConstants.RolesPermissions.Edit))
+                                { *@
+                                    <a class="lm-action"
+                                       title="Edit role"
+                                   onclick="loadPopup('@Url.Action("LoadUpdateConfirm", "User", new { roleId = data.UserId })', 'Update Role', 'md'); return false;">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                @* }
+
+                                @if (permissions.Contains(PermissionConstants.RolesPermissions.ActiveInactive))
+                                {
+ *@
+                                    <a class="lm-action"
+                                       title="@(data.IsActive ? "Deactivate role" : "Activate role")"
+                                   onclick="loadPopup('@Url.Action("LoadActiveInactiveConfirm", "User", new { roleId = data.UserId, isActive = data.IsActive })', 'Role Status Confirmation', 'md'); return false;">
+                                        <i class="bi @(data.IsActive ? "bi-toggle-on text-success" : "bi-toggle-off text-danger")"></i>
+                                    </a>
+
+                                @* }
+                                @if (permissions.Contains(PermissionConstants.RolesPermissions.Delete))
+                                { *@
+                                    <a class="lm-action"
+                                       title="Delete Role"
+                                       onclick="loadPopup('@Url.Action("LoadDeleteConfirm", "User", new { roleId = data.UserId })', 'Delete Role', 'md'); return false;">
+                                        <i class="bi bi-trash3 text-danger"></i>
+                                    </a>
+                                @* } *@
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="11" class="lm-empty">
+                        <strong>No users found</strong>
+                        Try a different search, or add a new user.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model?.Pager != null)
+{
+    <partial name="_Pager" model="Model.Pager" />
+}

@@ -26,6 +26,10 @@ namespace Aurelyn.App.Controllers
         #endregion
 
         #region Index
+        public IActionResult Index()
+        {
+            return View();
+        }
         #endregion
 
         #region Profile GET
@@ -161,6 +165,46 @@ namespace Aurelyn.App.Controllers
         {
             var permissions = await _userService.GetUserPermissionsAsync();
             return new ObjectResult(permissions);
+        }
+        #endregion
+
+        #region Invite
+        public IActionResult LoadInviteConfirm()
+        {
+            var data = new InviteUserViewModel();
+            return PartialView("_Invite", data);
+        }
+
+        public async Task<IActionResult> Invite(InviteUserViewModel model)
+        {
+            var apiResponse = new ApiResponse();
+            try
+            {
+                apiResponse = await _userService.InviteUserAsync(model);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UserController.Invite error");
+                apiResponse.Status = false;
+                apiResponse.Message = "An error occurred. Please try again.";
+            }
+            return new ObjectResult(apiResponse);
+        }
+        #endregion
+
+        #region List 
+        public async Task<IActionResult> List(UserSortWithPageParameters userSortWithPageParameters)
+        {
+            var data = new UsersViewModelList();
+            try
+            {
+                data = await _userService.GetUsersAsync(userSortWithPageParameters);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UserController.List error");  
+            }
+            return PartialView("_List",data);
         }
         #endregion
     }
