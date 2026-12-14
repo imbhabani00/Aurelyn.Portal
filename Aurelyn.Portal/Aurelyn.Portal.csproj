@@ -14,8 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="wwwroot\js\Doctors\" />
-    <Folder Include="wwwroot\js\Appointments\" />
     <Folder Include="wwwroot\js\MedicalHistory\" />
     <Folder Include="wwwroot\js\Ambulances\" />
     <Folder Include="wwwroot\js\LiveTracking\" />
@@ -25,7 +23,6 @@
     <Folder Include="wwwroot\js\Reports\" />
     <Folder Include="wwwroot\js\Payments\" />
     <Folder Include="wwwroot\js\PharmacyStore\" />
-    <Folder Include="wwwroot\js\Patients\" />
   </ItemGroup>
 
 </Project>

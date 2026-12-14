@@ -12,6 +12,7 @@ namespace Aurelyn.Portal.Service.LookUp
     public interface ILookUpService
     {
         Task<LookUpListViewModel> GetRolesTypesAsync();
+        Task<LookUpListViewModel> GetRolesAsync();
     }
     #endregion
 
@@ -29,6 +30,38 @@ namespace Aurelyn.Portal.Service.LookUp
             : base(httpClientFactory, appSettings, httpContextAccessor)
         {
             _httpContextAccessor = httpContextAccessor;
+        }
+        #endregion
+
+        #region GetRolesAsync
+        public async Task<LookUpListViewModel> GetRolesAsync()
+        {
+            var lookupList = new LookUpListViewModel();
+            try
+            {
+                var queryBuilder = new StringBuilder();
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/lookup/roles?");
+
+                var endpoint = queryBuilder.ToString();
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    return lookupList;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+
+                if (apiResponse is { Status: true, Response: not null })
+                {
+                    lookupList = JsonConvert.DeserializeObject<LookUpListViewModel>(apiResponse.Response.ToString()!);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error("GetRolesTypesAsync: error occured in lookupservice. Message: {Msg}");
+            }
+            return lookupList;
         }
         #endregion
 

@@ -214,7 +214,7 @@
 }
 
 .lm-avatar {
-    width: 38px;
+    width: 44px;
     height: 38px;
     flex: 0 0 38px;
     display: grid;
@@ -224,6 +224,8 @@
     color: #aeaeff;
     font-weight: 700;
     font-size: 15px;
+    padding: 0 6px;
+    white-space: nowrap;
 }
 
 .lm-title {

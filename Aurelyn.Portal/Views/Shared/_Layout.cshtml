@@ -81,10 +81,23 @@
                 </div>
                 <div class="au-nav-group">
                     <span class="au-nav-label">Clinical</span>
-                    @* <a asp-controller="Patients" asp-action="Index" class="au-nav-link @(activeMenu == "Patients" ? "active" : "")"><svg><use href="#au-users" /></svg><span>Patients</span></a>
-                    <a asp-controller="Doctors" asp-action="Index" class="au-nav-link @(activeMenu == "Doctors" ? "active" : "")"><svg><use href="#au-user" /></svg><span>Doctors</span></a>
-                    <a asp-controller="Appointments" asp-action="Index" class="au-nav-link @(activeMenu == "Appointments" ? "active" : "")"><svg><use href="#au-calendar" /></svg><span>Appointments</span></a>
-                    <a asp-controller="MedicalHistory" asp-action="Index" class="au-nav-link @(activeMenu == "MedicalHistory" ? "active" : "")"><svg><use href="#au-history" /></svg><span>Medical History</span></a> *@
+
+                    <a asp-controller="Patients" asp-action="Index" class="au-nav-link @(activeMenu == "Patients" ? "active" : "")">
+                       <svg><use href="#au-users" /></svg>
+                       <span>Patients</span>
+                    </a>
+
+                    <a asp-controller="Doctors" asp-action="Index" class="au-nav-link @(activeMenu == "Doctors" ? "active" : "")">
+                        <svg><use href="#au-user" /></svg>
+                        <span>Doctors</span>
+                    </a>
+
+                    <a asp-controller="Appointments" asp-action="Index" class="au-nav-link @(activeMenu == "Appointments" ? "active" : "")">
+                        <svg><use href="#au-calendar" /></svg>
+                        <span>Appointments</span>
+                    </a>
+
+                    @*  <a asp-controller="MedicalHistory" asp-action="Index" class="au-nav-link @(activeMenu == "MedicalHistory" ? "active" : "")"><svg><use href="#au-history" /></svg><span>Medical History</span></a> *@
                 </div>
                 <div class="au-nav-group">
                     <span class="au-nav-label">Services</span>
@@ -104,16 +117,12 @@
                 </div>
                 <div class="au-nav-group">
                     <span class="au-nav-label">Administration</span>
+
                     <a asp-controller="User" asp-action="Index" class="au-nav-link @(activeMenu == "Users" ? "active" : "")">
                         <svg><use href="#au-users" /></svg>
                         <span>Users</span>
                     </a>
-                    @* <a asp-controller="Patients" asp-action="Index" class="au-nav-link @(activeMenu == "Patients" ? "active" : "")">
-                        <svg>
-                            <use href="#au-leaves" />
-                        </svg>
-                        <span>Leavs &amp; Permission</span>
-                    </a> *@
+
                     @if (permissions.Contains(PermissionConstants.RolesPermissions.View))
                     {
                         <a asp-controller="RolesPermission" asp-action="Index" class="au-nav-link @(activeMenu == "Roles" ? "active" : "")">
@@ -121,6 +130,7 @@
                             <span>Roles &amp; Permissions</span>
                         </a>
                     }
+
                     @* <a asp-controller="Notifications" asp-action="Index" class="au-nav-link @(activeMenu == "Notifications" ? "active" : "")">
                         <svg><use href="#au-bell" /></svg>
                         <span>Notifications</span>
@@ -241,7 +251,7 @@
     <script>
         (function () {
 
-            const idleTimeLimit = 5 * 60 * 1000; // 5 minute for testing
+            const idleTimeLimit = 30 * 60 * 1000; // 5 minutes
             const logoutUrl = '@Url.Action("Logout", "Account")';
             const loginUrl = '@Url.Action("Login", "Account")';
 
