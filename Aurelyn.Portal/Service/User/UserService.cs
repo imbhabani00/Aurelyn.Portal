@@ -5,6 +5,7 @@ using Aurelyn.Portal.Models.User;
 using Ecommerce.Web.Services.Base;
 using Newtonsoft.Json;
 using Serilog;
+using System.Text;
 
 namespace Aurelyn.Portal.Service.User
 {
@@ -17,6 +18,7 @@ namespace Aurelyn.Portal.Service.User
         Task<ApiResponse> UpdateProfilePictureAsync(IFormFile? file);
         Task<UserPermisisonsViewModelList> GetUserPermissionsAsync();
         Task<ApiResponse> InviteUserAsync(InviteUserViewModel model);
+        Task<UsersViewModelList> GetUsersAsync(UserSortWithPageParameters userSortWithPageParameters);
     }
     #endregion
 
@@ -239,6 +241,63 @@ namespace Aurelyn.Portal.Service.User
         }
         #endregion
 
+        #region GetUsersAsync
+        public async Task<UsersViewModelList> GetUsersAsync(UserSortWithPageParameters userSortWithPageParameters)
+        {
+            var data = new UsersViewModelList();
+            try
+            {
+                if (userSortWithPageParameters.PageNumber == null || userSortWithPageParameters.PageNumber < 1)
+                    userSortWithPageParameters.PageNumber = 1;
+                if (userSortWithPageParameters.PageSize == null || userSortWithPageParameters.PageSize < 1)
+                    userSortWithPageParameters.PageSize = 10;
 
+                var queryBuilder = new StringBuilder();
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/list?");
+                queryBuilder.Append($"PageNumber={userSortWithPageParameters.PageNumber}&");
+                queryBuilder.Append($"PageSize={userSortWithPageParameters.PageSize}&");
+                queryBuilder.Append($"SortParameter={userSortWithPageParameters.SortParameter}&");
+                queryBuilder.Append($"SortDirection={userSortWithPageParameters.SortDirection}&");
+                queryBuilder.Append($"SearchString={userSortWithPageParameters.SearchString}&");
+                queryBuilder.Append($"IsActive={userSortWithPageParameters.IsActive}");
+                var endpoint = queryBuilder.ToString();
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    Log.Logger.Error("GetUsers: DoHttpGet returned null (token missing in session, or request threw)");
+                    return data;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+
+                if (apiResponse is { Status: true, Response: not null })
+                {
+                    var result = JsonConvert.DeserializeObject<UsersViewModelList>(apiResponse.Response.ToString()!);
+                    if (result != null)
+                    {
+                        data = result;
+                        data.Users ??= new();
+                        data.TotalCount = result.TotalCount;
+
+                        data.Pager = new Pager(
+                            userSortWithPageParameters.PageNumber,
+                            userSortWithPageParameters.PageSize,
+                            result.TotalCount
+                        );
+                    }
+                }
+                else
+                {
+                    Log.Logger.Error("GetUsers: Status false or empty response. Message: {Msg}", apiResponse?.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "GetUsersAsync error");
+            }
+            return data;
+        }
+        #endregion
     }
 }

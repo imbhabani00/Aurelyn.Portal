@@ -1,1 +1,48 @@
-﻿
+﻿@{
+    ViewBag.Title = "Users";
+    ViewData["ActiveMenu"] = "Users";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/list-module.css" asp-append-version="true" />
+}
+
+<div class="lm-header">
+    <div>
+        <h2>Users</h2>
+        <p>Create and manage users</p>
+    </div>
+
+    <a class="lm-btn-primary"
+       onclick="loadPopup('@Url.Action("LoadInviteConfirm", "User")', 'Create User', 'md'); return false;">
+        <i class="bi bi-plus-lg"></i> Add User
+    </a>
+</div>
+
+<div class="lm-card">
+    <div class="lm-toolbar">
+        <div class="lm-search">
+            <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-4-4" />
+            </svg>
+
+            <input type="search"
+                   id="userSearchInput"
+                   placeholder="Search by user name"
+                   aria-label="Search users"
+                   autocomplete="off" />
+        </div>
+    </div>
+
+    <div id="usersList"></div>
+</div>
+
+<input type="hidden" id="hdn_UserSortParameter" value="UserName" />
+<input type="hidden" id="hdn_UserSortDirection" value="ASC" />
+<input type="hidden" id="hdn_UserPage" value="1" />
+<input type="hidden" id="hdn_UserPageSize" value="" />
+
+@section Scripts {
+    <script src="~/js/user/index.js" asp-append-version="true"></script>
+}

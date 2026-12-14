@@ -1,0 +1,49 @@
+﻿@{
+    ViewBag.Title = "Patients";
+    ViewData["ActiveMenu"] = "Patients";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/list-module.css" asp-append-version="true" />
+}
+
+<div class="lm-header">
+    <div>
+        <h2>Patients</h2>
+        <p>Create and manage patients.</p>
+    </div>
+
+    <a class="lm-btn-primary"
+       onclick="loadPopup('@Url.Action("LoadCreateConfirm", "Patient")', 'Create Patient', 'md'); return false;">
+        <i class="bi bi-plus-lg"></i> Add patient
+    </a>
+</div>
+
+<div class="lm-card">
+
+    <div class="lm-toolbar">
+        <div class="lm-search">
+            <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-4-4" />
+            </svg>
+
+            <input type="search"
+                   id="patientSearchInput"
+                   placeholder="Search by patient name or mobile number"
+                   aria-label="Search patients"
+                   autocomplete="off" />
+        </div>
+    </div>
+
+    <div id="patientsList"></div>
+</div>
+
+<input type="hidden" id="hdn_PatientSortParameter" value="PatientName" />
+<input type="hidden" id="hdn_PatientSortDirection" value="ASC" />
+<input type="hidden" id="hdn_PatientPage" value="1" />
+<input type="hidden" id="hdn_PatientPageSize" value="" />
+
+@section Scripts {
+    <script src="~/js/patients/index.js" asp-append-version="true"></script>
+}

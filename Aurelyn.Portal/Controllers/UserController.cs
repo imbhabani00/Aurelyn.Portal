@@ -191,5 +191,21 @@ namespace Aurelyn.App.Controllers
             return new ObjectResult(apiResponse);
         }
         #endregion
+
+        #region List 
+        public async Task<IActionResult> List(UserSortWithPageParameters userSortWithPageParameters)
+        {
+            var data = new UsersViewModelList();
+            try
+            {
+                data = await _userService.GetUsersAsync(userSortWithPageParameters);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UserController.List error");  
+            }
+            return PartialView("_List",data);
+        }
+        #endregion
     }
 }
