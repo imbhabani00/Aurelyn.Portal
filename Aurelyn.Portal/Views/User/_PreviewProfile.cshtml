@@ -1,0 +1,188 @@
+﻿@using Aurelyn.Portal.Constants
+@model Aurelyn.Portal.Models.User.UserVerificationViewModel
+
+<div class="modal-body">
+
+    <h5 class="mb-3">User Information</h5>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="fw-bold">Name</label>
+            <p>@Model.FirstName @Model.MiddleName @Model.LastName</p>
+        </div>
+
+        <div class="col-md-6">
+            <label class="fw-bold">Email</label>
+            <p>@Model.Email</p>
+        </div>
+
+        <div class="col-md-6">
+            <label class="fw-bold">Phone Number</label>
+            <p>@(Model.PhoneNumber ?? "N/A")</p>
+        </div>
+
+        <div class="col-md-6">
+            <label class="fw-bold">Role</label>
+            <p>@Model.RoleName</p>
+        </div>
+    </div>
+
+    <hr />
+
+    @if (Model.RoleCode == "DOCTOR")
+    {
+        <h5 class="mb-3">Doctor Profile Details</h5>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label class="fw-bold">Doctor Code</label>
+                <p>@(Model.DoctorCode ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Department</label>
+                <p>@(Model.DepartmentName ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Specialization</label>
+                <p>@(Model.Specialization ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Qualification</label>
+                <p>@(Model.Qualification ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">License Number</label>
+                <p>@(Model.LicenseNumber ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Experience</label>
+                <p>@(Model.ExperienceYears?.ToString() ?? "N/A") years</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Consultation Fee</label>
+                <p>@(Model.ConsultationFee?.ToString("0.00") ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Date of Birth</label>
+                <p>@(Model.DoctorDateOfBirth?.ToString("dd-MMM-yyyy") ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Gender</label>
+                <p>@(Model.DoctorGender ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-12">
+                <label class="fw-bold">Biography</label>
+                <p>@(Model.Biography ?? "N/A")</p>
+            </div>
+        </div>
+    }
+    else if (Model.RoleCode == "PATIENT")
+    {
+        <h5 class="mb-3">Patient Profile Details</h5>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label class="fw-bold">Patient Code</label>
+                <p>@(Model.PatientCode ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Date of Birth</label>
+                <p>@(Model.PatientDateOfBirth?.ToString("dd-MMM-yyyy") ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Gender</label>
+                <p>@(Model.PatientGender ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Blood Group</label>
+                <p>@(Model.BloodGroup ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Address</label>
+                <p>@(Model.Address ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">City</label>
+                <p>@(Model.City ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">State</label>
+                <p>@(Model.State ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Country</label>
+                <p>@(Model.Country ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Postal Code</label>
+                <p>@(Model.PostalCode ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Marital Status</label>
+                <p>@(Model.MaritalStatus ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Emergency Contact</label>
+                <p>@(Model.EmergencyContactName ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Emergency Contact Number</label>
+                <p>@(Model.EmergencyContactNumber ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-bold">Emergency Contact Relation</label>
+                <p>@(Model.EmergencyContactRelation ?? "N/A")</p>
+            </div>
+
+            <div class="col-md-12">
+                <label class="fw-bold">Allergies</label>
+                <p>@(Model.Allergies ?? "N/A")</p>
+            </div>
+        </div>
+    }
+
+    <hr />
+
+    <div class="d-flex justify-content-end gap-2">
+
+        @if (Model.ProfileVerificationStatus == UserConstants.PendingApproval)
+        {
+            <button type="button"
+                    class="btn btn-danger"
+                    onclick="loadPopup('@Url.Action("LoadRejectConfirm", "User", new { userId = Model.UserId })', 'Reject Profile', 'md'); return false;">
+                <i class="bi bi-x-circle me-1"></i>
+                Reject
+            </button>
+
+            <button type="button"
+                    class="btn btn-success"
+                    onclick="loadPopup('@Url.Action("LoadApproveConfirm", "User", new { userId = Model.UserId })', 'Approve Profile', 'md'); return false;">
+                <i class="bi bi-check-circle me-1"></i>
+                Approve
+            </button>
+        }
+
+    </div>
+
+</div>

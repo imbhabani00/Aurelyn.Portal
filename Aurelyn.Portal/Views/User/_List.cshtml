@@ -1,4 +1,5 @@
-﻿@using ShopEase.WebApp.Helpers
+﻿@using Aurelyn.Portal.Constants
+@using ShopEase.WebApp.Helpers
 @model Aurelyn.Portal.Models.User.UsersViewModelList
 
 @{
@@ -19,6 +20,7 @@
                 <th>Created Date<span class="sort-icon"></span></th>
                 <th>Modified By<span class="sort-icon"></span></th>
                 <th>Modified Date<span class="sort-icon"></span></th>
+                <th>Verification Status</th>
                 <th class="text-center">Actions</th>
             </tr>
         </thead>
@@ -71,7 +73,16 @@
                         <td>
                             @(data.ModifiedDate.HasValue ?data.ModifiedDate : "N/A")
                         </td>
+                        <td>
+                            <span class="badge rounded-pill
+                                @(data.ProfileVerificationStatus == UserConstants.Approved ? "bg-success" :
+                          data.ProfileVerificationStatus == UserConstants.PendingApproval ? "bg-warning text-dark" :
+                          data.ProfileVerificationStatus == UserConstants.Rejected ? "bg-danger" :
+                          "bg-secondary")">
 
+                                @data.ProfileVerificationStatus
+                            </span>
+                        </td>
                         <td>
                             <div class="lm-actions">
                                 @* @if (permissions.Contains(PermissionConstants.RolesPermissions.Edit))
@@ -101,6 +112,30 @@
                                         <i class="bi bi-trash3 text-danger"></i>
                                     </a>
                                 @* } *@
+
+
+                                @if (data.ProfileVerificationStatus == UserConstants.PendingApproval)
+                                {
+                                    <a class="lm-action"
+                                       title="Preview Profile"
+                                       onclick="loadPopup('@Url.Action("PreviewProfile", "User", new { userId = data.UserId })', 'Preview Profile', 'lg'); return false;">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a class="lm-action"
+                                       title="Approve Profile"
+                                       onclick="loadPopup('@Url.Action("LoadApproveConfirm", "User", new { userId = data.UserId })', 'Approve Profile', 'md'); return false;">
+                                        <i class="bi bi-check-circle text-success"></i>
+                                    </a>
+                                }
+                                else if (data.ProfileVerificationStatus == UserConstants.Rejected)
+                                {
+                                    <span class="text-danger">Rejected</span>
+                                }
+                                else if (data.ProfileVerificationStatus == UserConstants.Approved)
+                                {
+                                    <span class="text-success">Approved</span>
+                                }
                             </div>
                         </td>
                     </tr>
@@ -109,7 +144,7 @@
             else
             {
                 <tr>
-                    <td colspan="11" class="lm-empty">
+                    <td colspan="12" class="lm-empty">
                         <strong>No users found</strong>
                         Try a different search, or add a new user.
                     </td>

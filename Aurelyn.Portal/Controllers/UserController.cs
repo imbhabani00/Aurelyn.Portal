@@ -192,6 +192,194 @@ namespace Aurelyn.App.Controllers
         }
         #endregion
 
+        #region GetInvitationDetails
+        [HttpGet]
+        public async Task<IActionResult> GetInvitationDetails(string token, int tenantId)
+        {
+            try
+            {
+                var invitation = await _userService.GetInvitationDetailsAsync(token, tenantId);
+
+                if (invitation == null || !invitation.IsValid)
+                {
+                    return View("InvitationInvalid");
+                }
+
+                return View("CompleteInvitation", new CompleteInvitationViewModel
+                {
+                    Token = token,
+                    TenantId = tenantId
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GetInvitationDetails error");
+                return View("InvitationInvalid");
+            }
+        }
+        #endregion
+
+        #region CompleteInvitation
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CompleteInvitation(CompleteInvitationViewModel model)
+        {
+            var apiResponse = new ApiResponse();
+
+            if (!ModelState.IsValid)
+            {
+                apiResponse.Status = false;
+                apiResponse.Message = "Please enter valid details.";
+                return new ObjectResult(apiResponse);
+            }
+
+            try
+            {
+                apiResponse = await _userService.CompleteInvitationAsync(model);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CompleteInvitation error");
+
+                apiResponse.Status = false;
+                apiResponse.Message = "An error occurred. Please try again.";
+            }
+
+            return new ObjectResult(apiResponse);
+        }
+        #endregion
+
+        #region GetProfileCompletion
+        [HttpGet]
+        public async Task<IActionResult> GetProfileCompletion()
+        {
+            try
+            {
+                var result = await _userService.GetProfileCompletionAsync();
+
+                if (result == null)
+                {
+                    return new ObjectResult(new ApiResponse
+                    {
+                        Status = false,
+                        Message = "Unable to retrieve profile completion."
+                    });
+                }
+
+                return new ObjectResult(new ApiResponse
+                {
+                    Status = true,
+                    Message = "Profile completion retrieved successfully.",
+                    Response = result
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GetProfileCompletion error");
+
+                return new ObjectResult(new ApiResponse
+                {
+                    Status = false,
+                    Message = "An error occurred. Please try again."
+                });
+            }
+        }
+        #endregion
+
+        #region PreviewProfile
+        [HttpGet]
+        public async Task<IActionResult> PreviewProfile(int userId)
+        {
+            try
+            {
+                var response = await _userService.GetUserProfileForVerificationAsync(userId);
+
+                if (response == null)
+                {
+                    return NotFound();
+                }
+
+                return PartialView("_PreviewProfile", response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while loading user profile for verification. UserId: {UserId}", userId);
+
+                return StatusCode(500, "Unable to load user profile.");
+            }
+        }
+        #endregion
+
+        #region LoadApproveConfirm
+        [HttpGet]
+        public IActionResult LoadApproveConfirm(int userId)
+        {
+            return PartialView("_ApproveConfirm", userId);
+        }
+        #endregion
+
+        #region ApproveProfile
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveProfile(int userId)
+        {
+            try
+            {
+                var response = await _userService.ApproveProfileAsync(userId);
+                return new ObjectResult(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ApproveProfile error. UserId: {UserId}", userId);
+
+                return new ObjectResult(new ApiResponse
+                {
+                    Status = false,
+                    Message = "Unable to approve profile."
+                });
+            }
+        }
+        #endregion
+
+        #region LoadRejectConfirm
+        [HttpGet]
+        public IActionResult LoadRejectConfirm(int userId)
+        {
+            return PartialView("_RejectConfirm", userId);
+        }
+        #endregion
+
+        #region RejectProfile
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectProfile(int userId, string reason)
+        {
+            try
+            {
+                var response = await _userService.RejectProfileAsync(userId, reason);
+                return new ObjectResult(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RejectProfile error. UserId: {UserId}", userId);
+
+                return new ObjectResult(new ApiResponse
+                {
+                    Status = false,
+                    Message = "Unable to reject profile."
+                });
+            }
+        }
+        #endregion
+
+        #region ApplicationUnderReview
+        [HttpGet]
+        public IActionResult ApplicationUnderReview()
+        {
+            return PartialView("_ApplicationUnderReview");
+        }
+        #endregion
+
         #region List 
         public async Task<IActionResult> List(UserSortWithPageParameters userSortWithPageParameters)
         {

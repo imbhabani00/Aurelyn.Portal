@@ -160,6 +160,8 @@ namespace Aurelyn.Portal.Middleware
                 path.Contains(RouteConstants.ResendOtp.ToLowerInvariant()) ||
                 path.Contains(RouteConstants.ForgotPassword.ToLowerInvariant()) ||
                 path.Contains(RouteConstants.ResetPassword.ToLowerInvariant()) ||
+                path.Contains("/user/getinvitationdetails") ||
+                path.Contains("/user/completeinvitation") ||
                 path.StartsWith("/error") ||
                 path.Contains("/account/sendresetcode");
         }
