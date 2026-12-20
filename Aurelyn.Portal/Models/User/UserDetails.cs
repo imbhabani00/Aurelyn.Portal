@@ -30,6 +30,8 @@ namespace Aurelyn.Portal.Models.User
         public DateTime CreatedDate { get; set; }
         public string ProfilePictureKey { get; set; }
         public string? ProfilePictureUrl { get; set; }
+        public string ProfileVerificationStatus { get; set; }
+        public string? ProfileRejectionReason { get; set; }
     }
     #endregion
 
@@ -72,6 +74,7 @@ namespace Aurelyn.Portal.Models.User
         public string ModifiedBy { get; set; }
         public DateTime? ModifiedDate { get; set; }
         public string Initials { get; set; }
+        public string ProfileVerificationStatus { get; set; }
     }
 
     public class UsersViewModelList
