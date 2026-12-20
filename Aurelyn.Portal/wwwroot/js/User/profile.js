@@ -1,9 +1,11 @@
 ﻿(function initProfile() {
     const form = document.getElementById("pfForm");
     const save = document.getElementById("pfSave");
-    if (!form || !save) return;
+    if (!form) return;
 
     const $id = id => document.getElementById(id);
+    const roleCode = window.PROFILE?.roleCode;
+    const verificationStatus = window.PROFILE?.profileVerificationStatus;
 
     const allIds = [
         "firstName", "middleName", "lastName", "email", "phoneNumber",
@@ -34,7 +36,9 @@
     function renderSave() {
         const values = getValues();
         const dirty = ids.some(id => values[id] !== initial[id]);
-        save.disabled = saving || !dirty;
+        if (save) {
+            save.disabled = saving || !dirty;
+        }
     }
 
     // Close (x) unlocks only when the SAVED profile is complete
@@ -161,20 +165,37 @@
 
                 initial = getValues();
                 updateHeader();
-                showSuccess(message || "Profile updated successfully.");
 
                 const redirect = result.redirectUrl ?? result.RedirectUrl;
+
+                // Profile submitted for verification
+                if (result.isSubmittedForVerification === true ||
+                    result.IsSubmittedForVerification === true) {
+
+                    if (redirect) {
+                        window.location.href = redirect;
+                        return;
+                    }
+
+                    showSuccess("Your profile has been submitted successfully.");
+                    return;
+                }
+
+                showSuccess(message || "Profile updated successfully.");
+
                 if (redirect) {
                     setTimeout(() => (window.location.href = redirect), 1000);
                 }
-            },
+            }, 
             error: function (xhr) {
                 console.error("UpdateProfile failed:", xhr.status, xhr.responseText);
                 showError("Update failed (HTTP " + xhr.status + ").");
             },
             complete: function () {
                 saving = false;
-                save.textContent = "Save changes";
+                if (save) {
+                    save.textContent = "Save changes";
+                }
                 updateProgress();
             }
         });

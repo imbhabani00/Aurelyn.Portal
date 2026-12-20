@@ -176,11 +176,34 @@ namespace Aurelyn.App.Controllers
                     SessionHelper.SetBackgroundColorCode(HttpContext.Session, "#1F3358");
                     SessionHelper.SetColorCode(HttpContext.Session, "#FFFFFF");
                     HttpContext.Session.SetString("ProfilePicture", profile.ProfilePictureUrl ?? "");
-                    HttpContext.Session.SetString("ProfileComplete", ProfileHelper.IsComplete(profile) ? "1" : "0");
                 }
                 else
                 {
-                    _logger.LogWarning("VerifyOtp: Profile could not be loaded for user {UserId}", token.UserId);
+                    _logger.LogWarning(
+                        "VerifyOtp: Profile could not be loaded for user {UserId}",
+                        token.UserId);
+                }
+
+                // Always load profile completion status
+                var profileCompletion = await _userService.GetProfileCompletionAsync();
+
+                if (profileCompletion != null)
+                {
+                    HttpContext.Session.SetString(
+                        "ProfileComplete",
+                        profileCompletion.IsProfileComplete ? "1" : "0");
+
+                    SessionHelper.SetRoleCode(
+                        HttpContext.Session,
+                        profileCompletion.RoleCode);
+                }
+                else
+                {
+                    HttpContext.Session.SetString("ProfileComplete", "0");
+
+                    _logger.LogWarning(
+                        "Profile completion status could not be loaded for user {UserId}",
+                        token.UserId);
                 }
 
                 var userPermissions = await _userService.GetUserPermissionsAsync();
@@ -193,7 +216,16 @@ namespace Aurelyn.App.Controllers
 
                 apiResponse.Status = true;
                 apiResponse.Message = "Login successful";
-                apiResponse.ReturnUrl = RouteConstants.Dashboard;
+                var isProfileComplete = HttpContext.Session.GetString("ProfileComplete") == "1";
+
+                if (isProfileComplete)
+                {
+                    apiResponse.ReturnUrl = RouteConstants.Dashboard;
+                }
+                else
+                {
+                    apiResponse.ReturnUrl = "/";
+                }
             }
             catch (Exception ex)
             {

@@ -1,8 +1,12 @@
-﻿@model Aurelyn.Portal.Models.User.UserDetails
+﻿@using Aurelyn.Portal.Constants
+@model Aurelyn.Portal.Models.User.UserDetails
 
 @{
     ViewData["Title"] = "My Profile";
     ViewData["ActiveMenu"] = "Profile";
+    var isPending = Model.ProfileVerificationStatus == UserConstants.PendingApproval;
+    var isApproved = Model.ProfileVerificationStatus == UserConstants.Approved;
+    var isProfileLocked = isPending || isApproved;
 }
 
 <style>
@@ -516,14 +520,22 @@
                 @(hasPic ? "" : "hidden") />
                 <span id="pfInitials" @(hasPic ? "hidden" : "")>@Model.Initials</span>
             </div>
+            @if (!isProfileLocked)
+            {
+            <button 
+                type="button"
+                class="pf-camera-btn"
+                id="pfCameraBtn" 
+                title="Change profile picture" 
+                aria-label="Change profile picture">
 
-            <button type="button" class="pf-camera-btn" id="pfCameraBtn" title="Change profile picture" aria-label="Change profile picture">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                     <circle cx="12" cy="13" r="4" />
                 </svg>
-            </button>
 
+            </button>
+            }
             <input type="file" id="pfFileInput" accept="image/png,image/jpeg,image/webp" hidden />
         </div>
 
@@ -535,6 +547,14 @@
 
             <span class="pf-chip @(Model.IsActive ? "ok" : "bad")" id="pfActiveChip">
                 @(Model.IsActive ? "Active" : "Inactive")
+            </span>
+
+            <span class="pf-chip
+                @(Model.ProfileVerificationStatus == UserConstants.Approved ? "ok" :
+                  Model.ProfileVerificationStatus == UserConstants.PendingApproval ? "warn" :
+                  Model.ProfileVerificationStatus == UserConstants.Rejected ? "bad" : "")"
+                  id="pfVerificationChip">
+                @Model.ProfileVerificationStatus
             </span>
         </div>
 
@@ -568,16 +588,32 @@
     </div>
 
     <form id="pfForm" novalidate autocomplete="off" style="display:grid;gap:16px">
+        @if (Model.ProfileVerificationStatus == UserConstants.Rejected)
+        {
+            <div class="pf-card">
+                <h4 class="pf-title" style="color: var(--pf-bad);">
+                    Profile Rejected
+                </h4>
 
+                <p class="mb-2">
+                    Your profile needs some corrections.
+                </p>
+
+                <p class="mb-0">
+                    <strong>Reason:</strong> @Model.ProfileRejectionReason
+                </p>
+
+                <small class="text-white-50">
+                    Please correct the information and resubmit your profile.
+                </small>
+            </div>
+        }
         @Html.AntiForgeryToken()
 
         <!-- Personal Details -->
         <div class="pf-card">
-
             <h4 class="pf-title">Personal details</h4>
-
             <div class="pf-grid">
-
                 <div class="pf-field" data-key="firstName">
                     <div class="pf-lbl">
                         <label for="firstName">First name <b>*</b></label>
@@ -585,7 +621,9 @@
                     <input id="firstName" name="firstName"
                            value="@Model.FirstName"
                            maxlength="100"
-                           autocomplete="given-name" />
+                           autocomplete="given-name"
+                           readonly="@isProfileLocked" />
+
                     <small class="pf-err"></small>
                 </div>
 
@@ -759,15 +797,29 @@
 
         <!-- Actions -->
         <div class="pf-actions">
-            <button type="submit"
-                    class="pf-btn save"
-                    id="pfSave"
-                    >
-                Save changes
-            </button>
+
+            @if (isPending)
+            {
+                <button type="button" class="pf-btn save" disabled>
+                    Under Review
+                </button>
+            }
+            else if (isApproved)
+            {
+                <button type="button" class="pf-btn save" disabled>
+                    Profile Approved
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="pf-btn save" id="pfSave">
+                    @(Model.ProfileVerificationStatus == UserConstants.Rejected
+                        ? "Resubmit Profile"
+                        : "Save Changes")
+                </button>
+            }
 
         </div>
-
     </form>
 </div>
 
@@ -812,7 +864,9 @@
             modal.hidden = true; msg.textContent = ''; fileInput.value = '';
         }
 
-        cameraBtn.addEventListener('click', () => fileInput.click());
+        if (cameraBtn) {
+            cameraBtn.addEventListener('click', () => fileInput.click());
+        }
 
         fileInput.addEventListener('change', () => {
             const file = fileInput.files[0];
