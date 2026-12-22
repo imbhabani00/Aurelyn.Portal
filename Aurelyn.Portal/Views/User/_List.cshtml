@@ -121,12 +121,6 @@
                                        onclick="loadPopup('@Url.Action("PreviewProfile", "User", new { userId = data.UserId })', 'Preview Profile', 'lg'); return false;">
                                         <i class="bi bi-eye"></i>
                                     </a>
-
-                                    <a class="lm-action"
-                                       title="Approve Profile"
-                                       onclick="loadPopup('@Url.Action("LoadApproveConfirm", "User", new { userId = data.UserId })', 'Approve Profile', 'md'); return false;">
-                                        <i class="bi bi-check-circle text-success"></i>
-                                    </a>
                                 }
                                 else if (data.ProfileVerificationStatus == UserConstants.Rejected)
                                 {
