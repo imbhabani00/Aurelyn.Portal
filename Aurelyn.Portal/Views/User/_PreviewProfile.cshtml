@@ -1,188 +1,372 @@
 ﻿@using Aurelyn.Portal.Constants
-@model Aurelyn.Portal.Models.User.UserVerificationViewModel
+@model Aurelyn.Portal.Models.User.UserVerification
+@{
+    var isDoctor = Model.RoleCode == "DOCTOR";
+    var isPatient = Model.RoleCode == "PATIENT";
+    var isPending = Model.ProfileVerificationStatus == UserConstants.PendingApproval;
+    var initials = string.Concat(new[] { Model.FirstName, Model.LastName }
+        .Where(n => !string.IsNullOrWhiteSpace(n))
+        .Select(n => n.Trim().Substring(0, 1))).ToUpper();
 
-<div class="modal-body">
+    var total = 0;
+    var filled = 0;
 
-    <h5 class="mb-3">User Information</h5>
-
-    <div class="row mb-3">
-        <div class="col-md-6">
-            <label class="fw-bold">Name</label>
-            <p>@Model.FirstName @Model.MiddleName @Model.LastName</p>
-        </div>
-
-        <div class="col-md-6">
-            <label class="fw-bold">Email</label>
-            <p>@Model.Email</p>
-        </div>
-
-        <div class="col-md-6">
-            <label class="fw-bold">Phone Number</label>
-            <p>@(Model.PhoneNumber ?? "N/A")</p>
-        </div>
-
-        <div class="col-md-6">
-            <label class="fw-bold">Role</label>
-            <p>@Model.RoleName</p>
-        </div>
-    </div>
-
-    <hr />
-
-    @if (Model.RoleCode == "DOCTOR")
+    void Field(string icon, string label, string value, string css = "")
     {
-        <h5 class="mb-3">Doctor Profile Details</h5>
+        total++;
+        var empty = string.IsNullOrWhiteSpace(value);
+        if (!empty) { filled++; }
+        else { css += " missing"; }
 
-        <div class="row">
-            <div class="col-md-6">
-                <label class="fw-bold">Doctor Code</label>
-                <p>@(Model.DoctorCode ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Department</label>
-                <p>@(Model.DepartmentName ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Specialization</label>
-                <p>@(Model.Specialization ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Qualification</label>
-                <p>@(Model.Qualification ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">License Number</label>
-                <p>@(Model.LicenseNumber ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Experience</label>
-                <p>@(Model.ExperienceYears?.ToString() ?? "N/A") years</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Consultation Fee</label>
-                <p>@(Model.ConsultationFee?.ToString("0.00") ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Date of Birth</label>
-                <p>@(Model.DoctorDateOfBirth?.ToString("dd-MMM-yyyy") ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Gender</label>
-                <p>@(Model.DoctorGender ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-12">
-                <label class="fw-bold">Biography</label>
-                <p>@(Model.Biography ?? "N/A")</p>
+        <div class="uv-field @css">
+            <i class="bi @icon"></i>
+            <div>
+                <span>@label</span>
+                <strong>@(empty ? "Not provided" : value)</strong>
             </div>
         </div>
     }
-    else if (Model.RoleCode == "PATIENT")
-    {
-        <h5 class="mb-3">Patient Profile Details</h5>
+}
 
-        <div class="row">
-            <div class="col-md-6">
-                <label class="fw-bold">Patient Code</label>
-                <p>@(Model.PatientCode ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Date of Birth</label>
-                <p>@(Model.PatientDateOfBirth?.ToString("dd-MMM-yyyy") ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Gender</label>
-                <p>@(Model.PatientGender ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Blood Group</label>
-                <p>@(Model.BloodGroup ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Address</label>
-                <p>@(Model.Address ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">City</label>
-                <p>@(Model.City ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">State</label>
-                <p>@(Model.State ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Country</label>
-                <p>@(Model.Country ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Postal Code</label>
-                <p>@(Model.PostalCode ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Marital Status</label>
-                <p>@(Model.MaritalStatus ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Emergency Contact</label>
-                <p>@(Model.EmergencyContactName ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Emergency Contact Number</label>
-                <p>@(Model.EmergencyContactNumber ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-6">
-                <label class="fw-bold">Emergency Contact Relation</label>
-                <p>@(Model.EmergencyContactRelation ?? "N/A")</p>
-            </div>
-
-            <div class="col-md-12">
-                <label class="fw-bold">Allergies</label>
-                <p>@(Model.Allergies ?? "N/A")</p>
-            </div>
-        </div>
+<style>
+    .uv {
+        --line: #2b3a5c;
+        --soft: #93a4c7;
+        --accent: #2dd4bf;
+        color: #eef3ff;
     }
 
-    <hr />
+    .uv-hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.25rem;
+        border-radius: 18px;
+        background: linear-gradient(120deg, #134e5e, #26376b);
+    }
 
-    <div class="d-flex justify-content-end gap-2">
+    .uv-avatar {
+        width: 68px;
+        height: 68px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #eef3ff;
+        color: #1b2a55;
+        font-size: 1.45rem;
+        font-weight: 800;
+        box-shadow: 0 0 0 4px rgba(45,212,191,.55);
+    }
 
-        @if (Model.ProfileVerificationStatus == UserConstants.PendingApproval)
-        {
-            <button type="button"
-                    class="btn btn-danger"
-                    onclick="loadPopup('@Url.Action("LoadRejectConfirm", "User", new { userId = Model.UserId })', 'Reject Profile', 'md'); return false;">
-                <i class="bi bi-x-circle me-1"></i>
-                Reject
-            </button>
+    .uv-who {
+        flex: 1;
+        min-width: 200px;
+    }
 
-            <button type="button"
-                    class="btn btn-success"
-                    onclick="loadPopup('@Url.Action("LoadApproveConfirm", "User", new { userId = Model.UserId })', 'Approve Profile', 'md'); return false;">
-                <i class="bi bi-check-circle me-1"></i>
-                Approve
-            </button>
+        .uv-who h4 {
+            margin: 0 0 .3rem;
+            font-weight: 800;
         }
 
+        .uv-who div {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .3rem 1.1rem;
+            font-size: .9rem;
+            color: #d5e2ff;
+            overflow-wrap: anywhere;
+        }
+
+    .uv-badge {
+        padding: .3rem .8rem;
+        border-radius: 99px;
+        font-size: .8rem;
+        font-weight: 700;
+        background: rgba(255,255,255,.14);
+    }
+
+        .uv-badge.pending {
+            background: #fbbf24;
+            color: #422006;
+        }
+
+    .uv h5 {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        margin: 1.4rem 0 .7rem;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+        .uv h5 i {
+            color: var(--accent);
+        }
+
+        .uv h5::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+
+    .uv-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: .65rem;
+    }
+
+    .uv-field {
+        display: flex;
+        gap: .75rem;
+        padding: .75rem .85rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255,255,255,.035);
+    }
+
+        .uv-field > i {
+            font-size: 1.15rem;
+            color: var(--accent);
+        }
+
+        .uv-field span {
+            display: block;
+            font-size: .76rem;
+            color: var(--soft);
+        }
+
+        .uv-field strong {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .uv-field.wide {
+            grid-column: 1 / -1;
+        }
+
+        .uv-field.alert-field {
+            border-color: #f59e0b;
+            background: rgba(245,158,11,.1);
+        }
+
+            .uv-field.alert-field > i {
+                color: #fbbf24;
+            }
+
+    .uv-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: .6rem;
+        margin-top: 1.25rem;
+    }
+
+        .uv-actions .btn {
+            min-width: 130px;
+            border-radius: 99px;
+            font-weight: 700;
+        }
+
+    .uv-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 1.6rem 1.4rem;
+        background: linear-gradient(120deg, #0f766e, #3730a3 60%, #6d28d9);
+        box-shadow: 0 12px 30px rgba(55,48,163,.35);
+    }
+
+        .uv-hero::after {
+            content: "";
+            position: absolute;
+            right: -50px;
+            top: -70px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 28px solid rgba(255,255,255,.08);
+            pointer-events: none;
+        }
+
+    .uv h5:nth-of-type(2), .uv h5:nth-of-type(2) + .uv-grid {
+        --accent: #a78bfa;
+    }
+
+    .uv h5:nth-of-type(3), .uv h5:nth-of-type(3) + .uv-grid {
+        --accent: #38bdf8;
+    }
+
+    .uv h5:nth-of-type(4), .uv h5:nth-of-type(4) + .uv-grid {
+        --accent: #fb7185;
+    }
+
+    .uv h5 i, .uv-field > i {
+        width: 36px;
+        height: 36px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
+    .uv-field {
+        align-items: center;
+        transition: border-color .2s, transform .2s;
+    }
+
+        .uv-field:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .uv-field.missing {
+            border-style: dashed;
+        }
+
+            .uv-field.missing strong {
+                color: var(--soft);
+                font-style: italic;
+            }
+
+    .uv-actions {
+        position: sticky;
+        bottom: 0;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: .85rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #141d36;
+        box-shadow: 0 -8px 20px rgba(0,0,0,.3);
+    }
+
+    .uv-progress {
+        flex: 1;
+        min-width: 180px;
+        font-size: .8rem;
+        color: var(--soft);
+    }
+
+        .uv-progress progress {
+            display: block;
+            width: 100%;
+            height: 8px;
+            accent-color: #2dd4bf;
+        }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .uv-field {
+            transition: none;
+        }
+
+            .uv-field:hover {
+                transform: none;
+            }
+    }
+</style>
+
+<div class="modal-body uv">
+
+    <div class="uv-hero">
+        <div class="uv-avatar">@initials</div>
+        <div class="uv-who">
+            <h4>@Model.FirstName @Model.MiddleName @Model.LastName</h4>
+            <div>
+                <span><i class="bi bi-envelope me-1"></i>@Model.Email</span>
+                <span><i class="bi bi-telephone me-1"></i>@(Model.PhoneNumber ?? "N/A")</span>
+            </div>
+        </div>
+        <span class="uv-badge">@Model.RoleName</span>
+        @if (isPending)
+        {
+            <span class="uv-badge pending">Pending approval</span>
+        }
     </div>
 
+    @if (isDoctor)
+    {
+        <h5><i class="bi bi-hospital"></i>Professional details</h5>
+        <div class="uv-grid">
+            @{
+                Field("bi-upc-scan", "Doctor code", Model.DoctorCode);
+                Field("bi-building", "Department", Model.DepartmentName);
+                Field("bi-heart-pulse", "Specialization", Model.Specialization);
+                Field("bi-mortarboard", "Qualification", Model.Qualification);
+                Field("bi-patch-check", "License number", Model.LicenseNumber);
+                Field("bi-briefcase", "Experience", Model.ExperienceYears == null ? null : $"{Model.ExperienceYears} years");
+                Field("bi-cash-coin", "Consultation fee", Model.ConsultationFee?.ToString("0.00"));
+            }
+        </div>
+
+        <h5><i class="bi bi-person"></i>About</h5>
+        <div class="uv-grid">
+            @{
+                Field("bi-calendar-event", "Date of birth", Model.DoctorDateOfBirth?.ToString("dd-MMM-yyyy"));
+                Field("bi-gender-ambiguous", "Gender", Model.DoctorGender);
+                Field("bi-card-text", "Biography", Model.Biography, "wide");
+            }
+        </div>
+    }
+    else if (isPatient)
+    {
+        <h5><i class="bi bi-heart-pulse"></i>Medical summary</h5>
+        <div class="uv-grid">
+            @{
+                Field("bi-upc-scan", "Patient code", Model.PatientCode);
+                Field("bi-droplet-fill", "Blood group", Model.BloodGroup);
+                Field("bi-exclamation-triangle", "Allergies", Model.Allergies, "wide alert-field");
+            }
+        </div>
+
+        <h5><i class="bi bi-person"></i>Personal details</h5>
+        <div class="uv-grid">
+            @{
+                Field("bi-calendar-event", "Date of birth", Model.PatientDateOfBirth?.ToString("dd-MMM-yyyy"));
+                Field("bi-gender-ambiguous", "Gender", Model.PatientGender);
+                Field("bi-people", "Marital status", Model.MaritalStatus);
+            }
+        </div>
+
+        <h5><i class="bi bi-geo-alt"></i>Address</h5>
+        <div class="uv-grid">
+            @{
+                Field("bi-house-door", "Street address", Model.Address, "wide");
+                Field("bi-buildings", "City", Model.City);
+                Field("bi-map", "State", Model.State);
+                Field("bi-globe", "Country", Model.Country);
+                Field("bi-mailbox", "Postal code", Model.PostalCode);
+            }
+        </div>
+
+        <h5><i class="bi bi-telephone-plus"></i>Emergency contact</h5>
+        <div class="uv-grid">
+            @{
+                Field("bi-person-heart", "Name", Model.EmergencyContactName);
+                Field("bi-telephone", "Phone number", Model.EmergencyContactNumber);
+                Field("bi-diagram-3", "Relation", Model.EmergencyContactRelation);
+            }
+        </div>
+    }
+
+    <div class="uv-actions">
+        @if (total > 0)
+        {
+            <div class="uv-progress">
+                @filled of @total profile details provided
+                <progress value="@filled" max="@total"></progress>
+            </div>
+        }
+        @if (isPending)
+        {
+            <button type="button" class="btn btn-outline-danger"
+                    onclick="loadPopup('@Url.Action("LoadRejectConfirm", "User", new { userId = Model.UserId })', 'Reject Profile', 'md'); return false;">
+                <i class="bi bi-x-circle me-1"></i> Reject
+            </button>
+            <button type="button" class="btn btn-success"
+                    onclick="loadPopup('@Url.Action("LoadApproveConfirm", "User", new { userId = Model.UserId })', 'Approve Profile', 'md'); return false;">
+                <i class="bi bi-check-circle me-1"></i> Approve
+            </button>
+        }
+    </div>
 </div>

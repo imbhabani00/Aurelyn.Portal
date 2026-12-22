@@ -1,6 +1,6 @@
 ﻿namespace Aurelyn.Portal.Models.User
 {
-    public class UserVerificationViewModel
+    public class UserVerification
     {
         // Common user details
         public int UserId { get; set; }
@@ -15,11 +15,12 @@
 
         // Doctor profile details
         public string? DoctorCode { get; set; }
-        public string? DepartmentName { get; set; }
+        public int? DepartmentId { get; set; }
         public string? Specialization { get; set; }
+        public string? DepartmentName { get; set; }
         public string? Qualification { get; set; }
         public string? LicenseNumber { get; set; }
-        public int? ExperienceYears { get; set; }
+        public decimal? ExperienceYears { get; set; }
         public decimal? ConsultationFee { get; set; }
         public string? Biography { get; set; }
         public DateTime? DoctorDateOfBirth { get; set; }

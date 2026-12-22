@@ -22,7 +22,7 @@ namespace Aurelyn.Portal.Service.User
         Task<ApiResponse> CompleteInvitationAsync(CompleteInvitationViewModel model);
         Task<ProfileCompletionViewModel?> GetProfileCompletionAsync();
         Task<UsersViewModelList> GetUsersAsync(UserSortWithPageParameters userSortWithPageParameters);
-        Task<UserVerificationViewModel?> GetUserProfileForVerificationAsync(int userId);
+        Task<UserVerification> GetUserProfileForVerificationAsync(int userId);
         Task<ApiResponse> ApproveProfileAsync(int userId);
         Task<ApiResponse> RejectProfileAsync(int userId, string reason);
     }
@@ -340,7 +340,7 @@ namespace Aurelyn.Portal.Service.User
         #endregion
 
         #region GetUserProfileForVerificationAsync
-        public async Task<UserVerificationViewModel?> GetUserProfileForVerificationAsync(int userId)
+        public async Task<UserVerification> GetUserProfileForVerificationAsync(int userId)
         {
             try
             {
@@ -376,7 +376,7 @@ namespace Aurelyn.Portal.Service.User
                     return null;
                 }
 
-                return JsonConvert.DeserializeObject<UserVerificationViewModel>(
+                return JsonConvert.DeserializeObject<UserVerification>(
                     apiResponse.Response.ToString()!);
             }
             catch (Exception ex)

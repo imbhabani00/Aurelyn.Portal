@@ -287,27 +287,31 @@ namespace Aurelyn.App.Controllers
         #endregion
 
         #region PreviewProfile
+
         [HttpGet]
         public async Task<IActionResult> PreviewProfile(int userId)
         {
             try
             {
-                var response = await _userService.GetUserProfileForVerificationAsync(userId);
+                var data = await _userService.GetUserProfileForVerificationAsync(userId);
 
-                if (response == null)
+                if (data == null)
                 {
                     return NotFound();
                 }
 
-                return PartialView("_PreviewProfile", response);
+                return PartialView("_PreviewProfile", data);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error while loading user profile for verification. UserId: {UserId}", userId);
+                _logger.LogError(ex,
+                    "Error while loading user profile for verification. UserId: {UserId}",
+                    userId);
 
                 return StatusCode(500, "Unable to load user profile.");
             }
         }
+
         #endregion
 
         #region LoadApproveConfirm
