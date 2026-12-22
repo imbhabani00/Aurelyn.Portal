@@ -1,0 +1,223 @@
+﻿<style>
+    .profile-status-container {
+        padding: 24px;
+        color: #f1f5f9;
+    }
+
+    .profile-status-card {
+        background: #171e32;
+        border: 1px solid #30394f;
+        border-radius: 14px;
+        padding: 28px;
+    }
+
+    .profile-status-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .profile-status-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: rgba(239, 68, 68, 0.12);
+        color: #f87171;
+        font-size: 22px;
+    }
+
+    .profile-status-title {
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 650;
+        margin: 0;
+    }
+
+    .profile-status-subtitle {
+        color: #94a3b8;
+        font-size: 13px;
+        margin: 4px 0 0;
+    }
+
+    .profile-status-message {
+        background: #202940;
+        border: 1px solid #30394f;
+        border-radius: 10px;
+        padding: 18px;
+        margin-top: 20px;
+    }
+
+        .profile-status-message p {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .profile-status-message strong {
+            color: #ffffff;
+        }
+
+    .profile-status-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 14px;
+        line-height: 1.6;
+    }
+
+        .profile-status-note i {
+            color: #fbbf24;
+            margin-top: 2px;
+        }
+
+    .profile-status-container label {
+        color: #dbe3f0;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .profile-status-container textarea {
+        background: #202940;
+        border: 1px solid #414d68;
+        color: #ffffff;
+        border-radius: 8px;
+    }
+
+        .profile-status-container textarea:focus {
+            background: #202940;
+            color: #ffffff;
+            border-color: #7168e8;
+            box-shadow: none;
+        }
+
+        .profile-status-container textarea::placeholder {
+            color: #94a3b8;
+        }
+
+    .profile-status-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 22px;
+        border-top: 1px solid #30394f;
+    }
+
+    .btn-profile-primary {
+        background: #dc4545;
+        border: none;
+        color: #ffffff;
+        padding: 11px 22px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+        .btn-profile-primary:hover {
+            background: #bd3535;
+            color: #ffffff;
+        }
+
+    .btn-profile-secondary {
+        background: #29334b;
+        border: 1px solid #414d68;
+        color: #dbe3f0;
+        padding: 11px 22px;
+        border-radius: 8px;
+    }
+
+    @@media (max-width: 576px) {
+        .profile-status-container {
+            padding: 12px;
+        }
+
+        .profile-status-card {
+            padding: 18px;
+        }
+
+        .profile-status-actions {
+            flex-direction: column-reverse;
+        }
+
+            .profile-status-actions button {
+                width: 100%;
+            }
+    }
+</style>
+
+<div class="profile-status-container">
+    <div class="profile-status-card">
+
+        <div class="profile-status-header">
+            <div class="profile-status-icon">
+                <i class="bi bi-x-circle"></i>
+            </div>
+
+            <div>
+                <h5 class="profile-status-title">Reject Profile</h5>
+                <p class="profile-status-subtitle">
+                    Please provide a reason for rejection.
+                </p>
+            </div>
+        </div>
+
+        <div class="profile-status-message">
+            <p>
+                Are you sure you want to reject this user's profile?
+            </p>
+
+            <div class="profile-status-note">
+                <i class="bi bi-info-circle"></i>
+                <span>
+                    The user will receive the rejection reason and
+                    can correct their profile and resubmit it.
+                </span>
+            </div>
+        </div>
+
+        <form id="rejectProfileForm">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" id="rejectUserId" value="@Model" />
+
+            <div class="mt-3">
+                <label for="rejectionReason">
+                    Rejection Reason <span class="text-danger">*</span>
+                </label>
+
+                <textarea id="rejectionReason"
+                          class="form-control"
+                          rows="4"
+                          maxlength="1000"
+                          placeholder="Enter the reason for rejecting this profile"></textarea>
+            </div>
+
+            <div class="profile-status-actions">
+
+                <button type="button"
+                        class="btn btn-profile-secondary"
+                        onclick="closePopup()">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        id="rejectProfileBtn"
+                        class="btn btn-profile-primary">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Yes, Reject
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>

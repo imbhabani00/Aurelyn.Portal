@@ -1,0 +1,600 @@
+﻿@model Aurelyn.Portal.Models.User.InviteUserViewModel
+
+@{
+    ViewData["Title"] = "Invite User";
+}
+
+<style>
+    .role-create-container {
+        padding: 24px;
+        color: #f1f5f9;
+    }
+
+    .role-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+        .role-create-header h2 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #ffffff;
+        }
+
+        .role-create-header p {
+            color: #94a3b8;
+            margin: 0;
+        }
+
+    .role-form-card {
+        background: #171e32;
+        border: 1px solid #30394f;
+        border-radius: 14px;
+        padding: 28px;
+        max-width: 100%;
+    }
+
+        .role-form-card h5 {
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .role-form-card .form-label {
+            color: #cbd5e1;
+            font-weight: 500;
+            margin-bottom: 9px;
+        }
+
+        .role-form-card .form-control,
+        .role-form-card .form-select {
+            background-color: #202940;
+            border: 1px solid #38445f;
+            color: #ffffff;
+            border-radius: 8px;
+            min-height: 45px;
+            padding: 10px 14px;
+        }
+
+            .role-form-card .form-control:focus,
+            .role-form-card .form-select:focus {
+                background-color: #202940;
+                color: #ffffff;
+                border-color: #7771ed;
+                box-shadow: 0 0 0 3px rgba(119, 113, 237, 0.15);
+            }
+
+            .role-form-card .form-control::placeholder {
+                color: #8995ac;
+            }
+
+            .role-form-card .form-select option {
+                background: #202940;
+                color: #ffffff;
+            }
+
+    .role-specific-fields {
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid #30394f;
+    }
+
+        .role-specific-fields h5 {
+            margin-bottom: 20px;
+        }
+
+    .role-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 22px;
+        border-top: 1px solid #30394f;
+    }
+
+    .btn-role-primary {
+        background: #7168e8;
+        border: none;
+        color: #ffffff;
+        padding: 11px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+        .btn-role-primary:hover {
+            background: #5e55d5;
+            color: #ffffff;
+        }
+
+    .btn-role-secondary {
+        background: #29334b;
+        border: 1px solid #414d68;
+        color: #dbe3f0;
+        padding: 11px 25px;
+        border-radius: 8px;
+    }
+
+        .btn-role-secondary:hover {
+            background: #36425c;
+            color: #ffffff;
+        }
+
+    .required-mark {
+        color: #f87171;
+    }
+
+    @@media (max-width: 768px) {
+        .role-create-container {
+            padding: 12px;
+        }
+
+        .role-form-card {
+            padding: 18px;
+        }
+
+        .role-create-header {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="role-create-container">
+
+    <div class="role-create-header">
+        <div>
+            <h2>Invite User</h2>
+            <p>Invite a new user to access the Aurelyn portal.</p>
+        </div>
+    </div>
+
+    <div class="role-form-card">
+
+        <h5>
+            <i class="bi bi-person-plus me-2"></i>
+            User Information
+        </h5>
+
+        <form id="userInviteForm">
+
+            @Html.AntiForgeryToken()
+
+            <!-- Common User Fields -->
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label asp-for="FirstName" class="form-label">
+                        First Name <span class="required-mark">*</span>
+                    </label>
+
+                    <input asp-for="FirstName"
+                           class="form-control"
+                           placeholder="Enter first name" />
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="MiddleName" class="form-label">
+                        Middle Name
+                    </label>
+
+                    <input asp-for="MiddleName"
+                           class="form-control"
+                           placeholder="Enter middle name" />
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="LastName" class="form-label">
+                        Last Name
+                    </label>
+
+                    <input asp-for="LastName"
+                           class="form-control"
+                           placeholder="Enter last name" />
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label">
+                        Email Address <span class="required-mark">*</span>
+                    </label>
+
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control"
+                           placeholder="Enter email address" />
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="RoleId" class="form-label">
+                        Role <span class="required-mark">*</span>
+                    </label>
+
+                    <select asp-for="RoleId"
+                            id="RoleId"
+                            class="form-select searchable-dropdown"
+                            data-dropdown-url="/LookUp/GetRoles"
+                            data-default="Select">
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Doctor Fields -->
+            
+            <div id="doctorFields" class="role-specific-fields d-none">
+
+                <h5>
+                    <i class="bi bi-person-badge me-2"></i>
+                    Doctor Information
+                </h5>
+
+                <div class="row g-4">
+
+                    <!-- Department -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Department <span class="required-mark">*</span>
+                        </label>
+                        <select name="DepartmentId"
+                                id="DepartmentId"
+                                class="form-select searchable-dropdown"
+                                data-dropdown-url="/LookUp/GetDepartments"
+                                data-default="Select"
+                                required>
+                        </select>
+                    </div>
+
+                    <!-- Specialization -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Specialization <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="Specialization"
+                               id="Specialization"
+                               class="form-control"
+                               maxlength="300"
+                               required />
+                    </div>
+
+                    <!-- Qualification -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Qualification <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="Qualification"
+                               id="Qualification"
+                               class="form-control"
+                               maxlength="400"
+                               required />
+                    </div>
+
+                    <!-- License Number -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            License Number <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="LicenseNumber"
+                               id="LicenseNumber"
+                               class="form-control"
+                               maxlength="200"
+                               required />
+                    </div>
+
+                    <!-- Experience -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Experience (Years) <span class="required-mark">*</span>
+                        </label>
+                        <input type="number"
+                               name="ExperienceYears"
+                               id="ExperienceYears"
+                               class="form-control"
+                               min="0"
+                               max="70"
+                               step="0.5"
+                               required />
+                    </div>
+
+                    <!-- Consultation Fee -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Consultation Fee <span class="required-mark">*</span>
+                        </label>
+                        <input type="number"
+                               name="ConsultationFee"
+                               id="ConsultationFee"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               required />
+                    </div>
+
+                    <!-- Date of Birth -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Date of Birth <span class="required-mark">*</span>
+                        </label>
+                        <input type="date"
+                               name="DateOfBirth"
+                               id="DoctorDateOfBirth"
+                               class="form-control"
+                               max="@DateTime.Today.AddYears(-18).ToString("yyyy-MM-dd")"
+                               required />
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Gender <span class="required-mark">*</span>
+                        </label>
+                        <select name="Gender"
+                                id="DoctorGender"
+                                class="form-select"
+                                required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Biography -->
+                    <div class="col-12">
+                        <label class="form-label">
+                            Biography <span class="required-mark">*</span>
+                        </label>
+                        <textarea name="Biography"
+                                  id="Biography"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="4000"
+                                  required></textarea>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- Patient Fields -->
+            <div id="patientFields"
+                 class="role-specific-fields d-none">
+
+                <h5>
+                    <i class="bi bi-person-heart me-2"></i>
+                    Patient Information
+                </h5>
+
+                <div class="row g-4">
+
+                    <!-- Date of Birth -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Date of Birth <span class="required-mark">*</span>
+                        </label>
+                        <input type="date"
+                               name="PatientDateOfBirth"
+                               id="PatientDateOfBirth"
+                               class="form-control"
+                               max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               required />
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Gender <span class="required-mark">*</span>
+                        </label>
+                        <select name="PatientGender"
+                                id="PatientGender"
+                                class="form-select"
+                                required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Blood Group -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Blood Group <span class="required-mark">*</span>
+                        </label>
+                        <select name="BloodGroup"
+                                id="BloodGroup"
+                                class="form-select"
+                                required>
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="Unknown">Unknown</option>
+                        </select>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Address <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="Address"
+                               id="PatientAddress"
+                               class="form-control"
+                               maxlength="1000"
+                               required />
+                    </div>
+
+                    <!-- City -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            City <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="City"
+                               id="PatientCity"
+                               class="form-control"
+                               maxlength="200"
+                               required />
+                    </div>
+
+                    <!-- State -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            State <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="State"
+                               id="PatientState"
+                               class="form-control"
+                               maxlength="200"
+                               required />
+                    </div>
+
+                    <!-- Country -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Country <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="Country"
+                               id="PatientCountry"
+                               class="form-control"
+                               maxlength="200"
+                               required />
+                    </div>
+
+                    <!-- Postal Code -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Postal Code <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="PostalCode"
+                               id="PatientPostalCode"
+                               class="form-control"
+                               maxlength="40"
+                               required />
+                    </div>
+
+                    <!-- Emergency Contact Name -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Emergency Contact Name <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="EmergencyContactName"
+                               id="EmergencyContactName"
+                               class="form-control"
+                               maxlength="300"
+                               required />
+                    </div>
+
+                    <!-- Emergency Contact Number -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Emergency Contact Number <span class="required-mark">*</span>
+                        </label>
+                        <input type="tel"
+                               name="EmergencyContactNumber"
+                               id="EmergencyContactNumber"
+                               class="form-control"
+                               maxlength="40"
+                               required />
+                    </div>
+
+                    <!-- Emergency Contact Relation -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Emergency Contact Relation <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="EmergencyContactRelation"
+                               id="EmergencyContactRelation"
+                               class="form-control"
+                               maxlength="100"
+                               required />
+                    </div>
+
+                    <!-- Marital Status -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Marital Status <span class="required-mark">*</span>
+                        </label>
+                        <select name="MaritalStatus"
+                                id="MaritalStatus"
+                                class="form-select"
+                                required>
+                            <option value="">Select Marital Status</option>
+                            <option value="Single">Single</option>
+                            <option value="Married">Married</option>
+                            <option value="Divorced">Divorced</option>
+                            <option value="Widowed">Widowed</option>
+                        </select>
+                    </div>
+
+                    <!-- Allergies -->
+                    <div class="col-12">
+                        <label class="form-label">
+                            Allergies <span class="required-mark">*</span>
+                        </label>
+                        <textarea name="Allergies"
+                                  id="PatientAllergies"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="1000"
+                                  placeholder="Enter allergies, or type None if there are no known allergies."
+                                  required></textarea>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Receptionist Fields -->
+            <div id="receptionistFields"
+                 class="role-specific-fields d-none">
+
+                <h5>
+                    <i class="bi bi-person-workspace me-2"></i>
+                    Receptionist Information
+                </h5>
+
+                <div class="row g-4">
+
+                    <!-- Add Receptionist-specific fields here
+                         after confirming the Receptionist profile table. -->
+
+                </div>
+
+            </div>
+
+            <!-- Form Actions -->
+            <div class="role-form-actions">
+
+                <button type="button"
+                        class="btn btn-role-secondary"
+                        onclick="closePopup()">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        id="userInviteBtn"
+                        class="btn btn-role-primary">
+                    <i class="bi bi-send me-1"></i>
+                    Send Invitation
+                </button>
+
+            </div>
+        </form>
+    </div>
+</div>
+

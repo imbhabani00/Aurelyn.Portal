@@ -18,7 +18,13 @@ namespace Aurelyn.Portal.Service.User
         Task<ApiResponse> UpdateProfilePictureAsync(IFormFile? file);
         Task<UserPermisisonsViewModelList> GetUserPermissionsAsync();
         Task<ApiResponse> InviteUserAsync(InviteUserViewModel model);
+        Task<InvitationDetailsViewModel?> GetInvitationDetailsAsync(string token, int tenantId);
+        Task<ApiResponse> CompleteInvitationAsync(CompleteInvitationViewModel model);
+        Task<ProfileCompletionViewModel?> GetProfileCompletionAsync();
         Task<UsersViewModelList> GetUsersAsync(UserSortWithPageParameters userSortWithPageParameters);
+        Task<UserVerification> GetUserProfileForVerificationAsync(int userId);
+        Task<ApiResponse> ApproveProfileAsync(int userId);
+        Task<ApiResponse> RejectProfileAsync(int userId, string reason);
     }
     #endregion
 
@@ -237,6 +243,239 @@ namespace Aurelyn.Portal.Service.User
             {
                 Log.Logger.Error(ex, "InviteUserAsync error");
                 return new ApiResponse { Status = false, Message = "An error occurred. Please try again." };
+            }
+        }
+        #endregion
+
+        #region GetInvitationDetailsAsync
+        public async Task<InvitationDetailsViewModel?> GetInvitationDetailsAsync(
+            string token,
+            int tenantId)
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/invitation-details?token={Uri.EscapeDataString(token)}&tenantId={tenantId}";
+                var response = await DoHttpGet(endpoint, useAuth: false);
+                if (response == null)
+                    return null;
+                var content = await response.Content.ReadAsStringAsync();
+                if (!response.IsSuccessStatusCode)
+                    return null;
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+                if (apiResponse?.Status != true || apiResponse.Response == null)
+                    return null;
+                return JsonConvert.DeserializeObject<InvitationDetailsViewModel>(
+                    apiResponse.Response.ToString()!);
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "GetInvitationDetailsAsync error");
+                return null;
+            }
+        }
+        #endregion
+
+        #region CompleteInvitationAsync
+        public async Task<ApiResponse> CompleteInvitationAsync(
+            CompleteInvitationViewModel model)
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/complete-invitation";
+                var response = await DoHttpPost(endpoint, model, useAuth: false);
+                if (response == null)
+                {
+                    return new ApiResponse
+                    {
+                        Status = false,
+                        Message = "Unable to reach the server."
+                    };
+                }
+                var content = await response.Content.ReadAsStringAsync();
+
+                return JsonConvert.DeserializeObject<ApiResponse>(content)
+                       ?? new ApiResponse
+                       {
+                           Status = false,
+                           Message = "Invalid server response."
+                       };
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "CompleteInvitationAsync error");
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = "An error occurred. Please try again."
+                };
+            }
+        }
+        #endregion
+
+        #region GetProfileCompletionAsync
+        public async Task<ProfileCompletionViewModel?> GetProfileCompletionAsync()
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/profile-completion";
+
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                    return null;
+                var content = await response.Content.ReadAsStringAsync();
+                if (!response.IsSuccessStatusCode)
+                    return null;
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+                if (apiResponse?.Status != true || apiResponse.Response == null)
+                    return null;
+                return JsonConvert.DeserializeObject<ProfileCompletionViewModel>(
+                    apiResponse.Response.ToString()!);
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "GetProfileCompletionAsync error");
+                return null;
+            }
+        }
+        #endregion
+
+        #region GetUserProfileForVerificationAsync
+        public async Task<UserVerification> GetUserProfileForVerificationAsync(int userId)
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/preview-profile?userId={userId}";
+
+                var response = await DoHttpGet(endpoint, useAuth: true);
+
+                if (response == null)
+                {
+                    return null;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    Log.Logger.Error(
+                        "GetUserProfileForVerificationAsync failed: {StatusCode} - {Content}",
+                        response.StatusCode, content);
+
+                    return null;
+                }
+
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+
+                if (apiResponse == null || apiResponse.Status != true)
+                {
+                    return null;
+                }
+
+                if (apiResponse.Response == null)
+                {
+                    return null;
+                }
+
+                return JsonConvert.DeserializeObject<UserVerification>(
+                    apiResponse.Response.ToString()!);
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex,
+                    "GetUserProfileForVerificationAsync error. UserId: {UserId}", userId);
+
+                return null;
+            }
+        }
+        #endregion
+
+        #region ApproveProfileAsync
+        public async Task<ApiResponse> ApproveProfileAsync(int userId)
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/approve-profile";
+
+                var payload = new
+                {
+                    UserId = userId
+                };
+
+                var response = await DoHttpPost(endpoint, payload, useAuth: true);
+
+                if (response == null)
+                {
+                    return new ApiResponse
+                    {
+                        Status = false,
+                        Message = "Unable to reach the server."
+                    };
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+
+                return JsonConvert.DeserializeObject<ApiResponse>(content)
+                       ?? new ApiResponse
+                       {
+                           Status = false,
+                           Message = "Invalid server response."
+                       };
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "ApproveProfileAsync error. UserId: {UserId}", userId);
+
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = "An error occurred. Please try again."
+                };
+            }
+        }
+        #endregion
+
+        #region RejectProfileAsync
+        public async Task<ApiResponse> RejectProfileAsync(int userId, string reason)
+        {
+            try
+            {
+                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/reject-profile";
+
+                var payload = new
+                {
+                    UserId = userId,
+                    Reason = reason
+                };
+
+                var response = await DoHttpPost(endpoint, payload, useAuth: true);
+
+                if (response == null)
+                {
+                    return new ApiResponse
+                    {
+                        Status = false,
+                        Message = "Unable to reach the server."
+                    };
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+
+                return JsonConvert.DeserializeObject<ApiResponse>(content)
+                       ?? new ApiResponse
+                       {
+                           Status = false,
+                           Message = "Invalid server response."
+                       };
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "RejectProfileAsync error. UserId: {UserId}", userId);
+
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = "An error occurred. Please try again."
+                };
             }
         }
         #endregion

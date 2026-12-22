@@ -1,0 +1,193 @@
+﻿<style>
+    .profile-status-container {
+        padding: 24px;
+        color: #f1f5f9;
+    }
+
+    .profile-status-card {
+        background: #171e32;
+        border: 1px solid #30394f;
+        border-radius: 14px;
+        padding: 28px;
+    }
+
+    .profile-status-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .profile-status-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: rgba(34, 197, 94, 0.12);
+        color: #4ade80;
+        font-size: 22px;
+    }
+
+    .profile-status-title {
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 650;
+        margin: 0;
+    }
+
+    .profile-status-subtitle {
+        color: #94a3b8;
+        font-size: 13px;
+        margin: 4px 0 0;
+    }
+
+    .profile-status-message {
+        background: #202940;
+        border: 1px solid #30394f;
+        border-radius: 10px;
+        padding: 18px;
+        margin-top: 20px;
+    }
+
+        .profile-status-message p {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .profile-status-message strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+    .profile-status-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 14px;
+        line-height: 1.6;
+    }
+
+        .profile-status-note i {
+            color: #4ade80;
+            margin-top: 2px;
+        }
+
+    .profile-status-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 22px;
+        border-top: 1px solid #30394f;
+    }
+
+    .btn-profile-primary {
+        background: #7168e8;
+        border: none;
+        color: #ffffff;
+        padding: 11px 22px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+        .btn-profile-primary:hover {
+            background: #5e55d5;
+            color: #ffffff;
+        }
+
+    .btn-profile-secondary {
+        background: #29334b;
+        border: 1px solid #414d68;
+        color: #dbe3f0;
+        padding: 11px 22px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+        .btn-profile-secondary:hover {
+            background: #36425c;
+            color: #ffffff;
+        }
+
+    @@media (max-width: 576px) {
+        .profile-status-container {
+            padding: 12px;
+        }
+
+        .profile-status-card {
+            padding: 18px;
+        }
+
+        .profile-status-actions {
+            flex-direction: column-reverse;
+        }
+
+            .profile-status-actions button {
+                width: 100%;
+            }
+    }
+</style>
+
+<div class="profile-status-container">
+    <div class="profile-status-card">
+
+        <div class="profile-status-header">
+            <div class="profile-status-icon">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div>
+                <h5 class="profile-status-title">Approve Profile</h5>
+                <p class="profile-status-subtitle">
+                    Please review this action before proceeding.
+                </p>
+            </div>
+        </div>
+
+        <div class="profile-status-message">
+            <p>
+                Are you sure you want to approve this user's profile?
+            </p>
+
+            <div class="profile-status-note">
+                <i class="bi bi-info-circle"></i>
+                <span>
+                    Once approved, the user will be allowed to access
+                    the application dashboard.
+                </span>
+            </div>
+        </div>
+
+        <form id="approveProfileForm">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" id="approveUserId" value="@Model" />
+
+            <div class="profile-status-actions">
+
+                <button type="button"
+                        class="btn btn-profile-secondary"
+                        onclick="closePopup()">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        id="approveProfileBtn"
+                        class="btn btn-profile-primary">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Yes, Approve
+                </button>
+
+            </div>
+        </form>
+
+    </div>
+</div>
