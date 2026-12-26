@@ -21,12 +21,12 @@ namespace Aurelyn.Portal.Controllers
         #endregion
 
         #region GetRoles
-        public async Task<IActionResult> GetRoles()
+        public async Task<IActionResult> GetRoles(bool forUserCreate)
         {
             var result = new LookUpListViewModel();
             try
             {
-                result = await _lookUpService.GetRolesAsync();
+                result = await _lookUpService.GetRolesAsync(forUserCreate);
             }
             catch (Exception ex)
             {
@@ -47,6 +47,70 @@ namespace Aurelyn.Portal.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LookUpController.GetRolesTypes error");
+            }
+            return new ObjectResult(result);
+        }
+        #endregion
+
+        #region GetDepartments
+        public async Task<IActionResult> GetDepartments()
+        {
+            var result = new LookUpListViewModel();
+            try
+            {
+                result = await _lookUpService.GetDepartmentsAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LookUpController.GetDepartments error");
+            }
+            return new ObjectResult(result);
+        }
+        #endregion
+
+        #region GetGenders
+        public async Task<IActionResult> GetGenders()
+        {
+            var result = new LookUpListViewModel();
+            try
+            {
+                result = await _lookUpService.GetGendersAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LookUpController.GetGenders error");
+            }
+            return new ObjectResult(result);
+        }
+        #endregion
+
+        #region GetMaritalStatus
+        public async Task<IActionResult> GetMaritalStatus()
+        {
+            var result = new LookUpListViewModel();
+            try
+            {
+                result = await _lookUpService.GetMaritalStatusAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LookUpController.GetMaritalStatus error");
+            }
+            return new ObjectResult(result);
+        }
+        #endregion
+
+        #region GetBloodGroups
+        public async Task<IActionResult> GetBloodGroups()
+        {
+            var result = new LookUpListViewModel();
+            try
+            {
+                result = await _lookUpService.GetBloodGroupsAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LookUpController.GetBloodGroups error");
             }
             return new ObjectResult(result);
         }

@@ -12,7 +12,11 @@ namespace Aurelyn.Portal.Service.LookUp
     public interface ILookUpService
     {
         Task<LookUpListViewModel> GetRolesTypesAsync();
-        Task<LookUpListViewModel> GetRolesAsync();
+        Task<LookUpListViewModel> GetRolesAsync(bool forUserCreate);
+        Task<LookUpListViewModel> GetDepartmentsAsync();
+        Task<LookUpListViewModel> GetGendersAsync();
+        Task<LookUpListViewModel> GetMaritalStatusAsync();
+        Task<LookUpListViewModel> GetBloodGroupsAsync();
     }
     #endregion
 
@@ -34,13 +38,13 @@ namespace Aurelyn.Portal.Service.LookUp
         #endregion
 
         #region GetRolesAsync
-        public async Task<LookUpListViewModel> GetRolesAsync()
+        public async Task<LookUpListViewModel> GetRolesAsync(bool forUserCreate)
         {
             var lookupList = new LookUpListViewModel();
             try
             {
                 var queryBuilder = new StringBuilder();
-                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/lookup/roles?");
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/lookup/roles?forUserCreate={forUserCreate}");
 
                 var endpoint = queryBuilder.ToString();
                 var response = await DoHttpGet(endpoint, useAuth: true);
@@ -92,6 +96,134 @@ namespace Aurelyn.Portal.Service.LookUp
             catch (Exception ex)
             {
                 Log.Logger.Error("GetRolesTypesAsync: error occured in lookupservice. Message: {Msg}");
+            }
+            return lookupList;
+        }
+        #endregion
+
+        #region GetDepartmentsAsync
+        public async Task<LookUpListViewModel> GetDepartmentsAsync()
+        {
+            var lookupList = new LookUpListViewModel();
+            try
+            {
+                var queryBuilder = new StringBuilder();
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/lookup/departments?");
+
+                var endpoint = queryBuilder.ToString();
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    return lookupList;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+
+                if (apiResponse is { Status: true, Response: not null })
+                {
+                    lookupList = JsonConvert.DeserializeObject<LookUpListViewModel>(apiResponse.Response.ToString()!);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error("GetDepartmentsAsync: error occured in lookupservice. Message: {Msg}");
+            }
+            return lookupList;
+        }
+        #endregion
+
+        #region GetDepartmentsAsync
+        public async Task<LookUpListViewModel> GetGendersAsync()
+        {
+            var lookupList = new LookUpListViewModel();
+            try
+            {
+                var queryBuilder = new StringBuilder();
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/lookup/genders?");
+
+                var endpoint = queryBuilder.ToString();
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    return lookupList;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+
+                if (apiResponse is { Status: true, Response: not null })
+                {
+                    lookupList = JsonConvert.DeserializeObject<LookUpListViewModel>(apiResponse.Response.ToString()!);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error("GetGendersAsync: error occured in lookupservice. Message: {Msg}");
+            }
+            return lookupList;
+        }
+        #endregion
+
+        #region GetMaritalStatusAsync
+        public async Task<LookUpListViewModel> GetMaritalStatusAsync()
+        {
+            var lookupList = new LookUpListViewModel();
+            try
+            {
+                var queryBuilder = new StringBuilder();
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/lookup/marital-status?");
+
+                var endpoint = queryBuilder.ToString();
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    return lookupList;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+
+                if (apiResponse is { Status: true, Response: not null })
+                {
+                    lookupList = JsonConvert.DeserializeObject<LookUpListViewModel>(apiResponse.Response.ToString()!);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error("GetMaritalStatusAsync: error occured in lookupservice. Message: {Msg}");
+            }
+            return lookupList;
+        }
+        #endregion
+
+        #region GetMaritalStatusAsync
+        public async Task<LookUpListViewModel> GetBloodGroupsAsync()
+        {
+            var lookupList = new LookUpListViewModel();
+            try
+            {
+                var queryBuilder = new StringBuilder();
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/lookup/blood-groups?");
+
+                var endpoint = queryBuilder.ToString();
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    return lookupList;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+
+                if (apiResponse is { Status: true, Response: not null })
+                {
+                    lookupList = JsonConvert.DeserializeObject<LookUpListViewModel>(apiResponse.Response.ToString()!);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error("GetMaritalStatusAsync: error occured in lookupservice. Message: {Msg}");
             }
             return lookupList;
         }

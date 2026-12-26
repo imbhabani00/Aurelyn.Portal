@@ -1,5 +1,4 @@
 ﻿@model Aurelyn.Portal.Models.User.InviteUserViewModel
-
 @{
     ViewData["Title"] = "Invite User";
 }
@@ -21,7 +20,7 @@
             font-size: 26px;
             font-weight: 700;
             margin-bottom: 6px;
-            color: #ffffff;
+            color: #fff;
         }
 
         .role-create-header p {
@@ -38,7 +37,7 @@
     }
 
         .role-form-card h5 {
-            color: #ffffff;
+            color: #fff;
             font-weight: 600;
             margin-bottom: 22px;
         }
@@ -49,20 +48,18 @@
             margin-bottom: 9px;
         }
 
-        .role-form-card .form-control,
-        .role-form-card .form-select {
+        .role-form-card .form-control, .role-form-card .form-select {
             background-color: #202940;
             border: 1px solid #38445f;
-            color: #ffffff;
+            color: #fff;
             border-radius: 8px;
             min-height: 45px;
             padding: 10px 14px;
         }
 
-            .role-form-card .form-control:focus,
-            .role-form-card .form-select:focus {
+            .role-form-card .form-control:focus, .role-form-card .form-select:focus {
                 background-color: #202940;
-                color: #ffffff;
+                color: #fff;
                 border-color: #7771ed;
                 box-shadow: 0 0 0 3px rgba(119, 113, 237, 0.15);
             }
@@ -73,8 +70,12 @@
 
             .role-form-card .form-select option {
                 background: #202940;
-                color: #ffffff;
+                color: #fff;
             }
+
+        .role-form-card .input-validation-error {
+            border-color: #f87171;
+        }
 
     .role-specific-fields {
         margin-top: 28px;
@@ -98,7 +99,7 @@
     .btn-role-primary {
         background: #7168e8;
         border: none;
-        color: #ffffff;
+        color: #fff;
         padding: 11px 25px;
         border-radius: 8px;
         font-weight: 600;
@@ -106,7 +107,7 @@
 
         .btn-role-primary:hover {
             background: #5e55d5;
-            color: #ffffff;
+            color: #fff;
         }
 
     .btn-role-secondary {
@@ -119,7 +120,7 @@
 
         .btn-role-secondary:hover {
             background: #36425c;
-            color: #ffffff;
+            color: #fff;
         }
 
     .required-mark {
@@ -142,459 +143,173 @@
 </style>
 
 <div class="role-create-container">
-
     <div class="role-create-header">
         <div>
             <h2>Invite User</h2>
             <p>Invite a new user to access the Aurelyn portal.</p>
         </div>
     </div>
-
     <div class="role-form-card">
-
-        <h5>
-            <i class="bi bi-person-plus me-2"></i>
-            User Information
-        </h5>
-
+        <h5><i class="bi bi-person-plus me-2"></i>User Information</h5>
         <form id="userInviteForm">
-
             @Html.AntiForgeryToken()
-
-            <!-- Common User Fields -->
             <div class="row g-4">
-
                 <div class="col-md-6">
-                    <label asp-for="FirstName" class="form-label">
-                        First Name <span class="required-mark">*</span>
-                    </label>
-
-                    <input asp-for="FirstName"
-                           class="form-control"
-                           placeholder="Enter first name" />
+                    <label asp-for="FirstName" class="form-label">First Name <span class="required-mark">*</span></label>
+                    <input asp-for="FirstName" placeholder="Enter first name" type="text" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
                 </div>
-
                 <div class="col-md-6">
-                    <label asp-for="MiddleName" class="form-label">
-                        Middle Name
-                    </label>
-
-                    <input asp-for="MiddleName"
-                           class="form-control"
-                           placeholder="Enter middle name" />
+                    <label asp-for="MiddleName" class="form-label">Middle Name</label>
+                    <input asp-for="MiddleName" placeholder="Enter middle name" type="text" class="form-control" />
+                    <span asp-validation-for="MiddleName" class="text-danger small"></span>
                 </div>
-
                 <div class="col-md-6">
-                    <label asp-for="LastName" class="form-label">
-                        Last Name
-                    </label>
-
-                    <input asp-for="LastName"
-                           class="form-control"
-                           placeholder="Enter last name" />
+                    <label asp-for="LastName" class="form-label">Last Name <span class="required-mark">*</span></label>
+                    <input asp-for="LastName" placeholder="Enter last name" type="text" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
                 </div>
-
                 <div class="col-md-6">
-                    <label asp-for="Email" class="form-label">
-                        Email Address <span class="required-mark">*</span>
-                    </label>
-
-                    <input asp-for="Email"
-                           type="email"
-                           class="form-control"
-                           placeholder="Enter email address" />
+                    <label asp-for="Email" class="form-label">Email Address <span class="required-mark">*</span></label>
+                    <input asp-for="Email" placeholder="Enter email address" type="email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
                 </div>
-
                 <div class="col-md-6">
-                    <label asp-for="RoleId" class="form-label">
-                        Role <span class="required-mark">*</span>
-                    </label>
-
-                    <select asp-for="RoleId"
-                            id="RoleId"
-                            class="form-select searchable-dropdown"
-                            data-dropdown-url="/LookUp/GetRoles"
-                            data-default="Select">
-                    </select>
+                    <label asp-for="RoleId" class="form-label">Role <span class="required-mark">*</span></label>
+                    <select asp-for="RoleId" class="form-select searchable-dropdown" data-dropdown-url="/LookUp/GetRoles" data-default="Select"></select>
+                    <span asp-validation-for="RoleId" class="text-danger small"></span>
                 </div>
-
             </div>
-
-            <!-- Doctor Fields -->
-            
             <div id="doctorFields" class="role-specific-fields d-none">
-
-                <h5>
-                    <i class="bi bi-person-badge me-2"></i>
-                    Doctor Information
-                </h5>
-
+                <h5><i class="bi bi-person-badge me-2"></i>Doctor Information</h5>
                 <div class="row g-4">
-
-                    <!-- Department -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Department <span class="required-mark">*</span>
-                        </label>
-                        <select name="DepartmentId"
-                                id="DepartmentId"
-                                class="form-select searchable-dropdown"
-                                data-dropdown-url="/LookUp/GetDepartments"
-                                data-default="Select"
-                                required>
-                        </select>
+                        <label asp-for="DepartmentId" class="form-label">Department <span class="required-mark">*</span></label>
+                        <select asp-for="DepartmentId" class="form-select searchable-dropdown" data-dropdown-url="/LookUp/GetDepartments" data-default="Select"></select>
+                        <span asp-validation-for="DepartmentId" class="text-danger small"></span>
                     </div>
-
-                    <!-- Specialization -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Specialization <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="Specialization"
-                               id="Specialization"
-                               class="form-control"
-                               maxlength="300"
-                               required />
+                        <label asp-for="Specialization" class="form-label">Specialization <span class="required-mark">*</span></label>
+                        <input asp-for="Specialization" type="text" class="form-control" />
+                        <span asp-validation-for="Specialization" class="text-danger small"></span>
                     </div>
-
-                    <!-- Qualification -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Qualification <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="Qualification"
-                               id="Qualification"
-                               class="form-control"
-                               maxlength="400"
-                               required />
+                        <label asp-for="Qualification" class="form-label">Qualification <span class="required-mark">*</span></label>
+                        <input asp-for="Qualification" type="text" class="form-control" />
+                        <span asp-validation-for="Qualification" class="text-danger small"></span>
                     </div>
-
-                    <!-- License Number -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            License Number <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="LicenseNumber"
-                               id="LicenseNumber"
-                               class="form-control"
-                               maxlength="200"
-                               required />
+                        <label asp-for="LicenseNumber" class="form-label">License Number <span class="required-mark">*</span></label>
+                        <input asp-for="LicenseNumber" type="text" class="form-control" />
+                        <span asp-validation-for="LicenseNumber" class="text-danger small"></span>
                     </div>
-
-                    <!-- Experience -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Experience (Years) <span class="required-mark">*</span>
-                        </label>
-                        <input type="number"
-                               name="ExperienceYears"
-                               id="ExperienceYears"
-                               class="form-control"
-                               min="0"
-                               max="70"
-                               step="0.5"
-                               required />
+                        <label asp-for="ExperienceYears" class="form-label">Experience (Years) <span class="required-mark">*</span></label>
+                        <input asp-for="ExperienceYears" type="number" class="form-control" step="0.5" />
+                        <span asp-validation-for="ExperienceYears" class="text-danger small"></span>
                     </div>
-
-                    <!-- Consultation Fee -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Consultation Fee <span class="required-mark">*</span>
-                        </label>
-                        <input type="number"
-                               name="ConsultationFee"
-                               id="ConsultationFee"
-                               class="form-control"
-                               min="0"
-                               step="0.01"
-                               required />
+                        <label asp-for="ConsultationFee" class="form-label">Consultation Fee <span class="required-mark">*</span></label>
+                        <input asp-for="ConsultationFee" type="number" class="form-control" step="0.01" />
+                        <span asp-validation-for="ConsultationFee" class="text-danger small"></span>
                     </div>
-
-                    <!-- Date of Birth -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Date of Birth <span class="required-mark">*</span>
-                        </label>
-                        <input type="date"
-                               name="DateOfBirth"
-                               id="DoctorDateOfBirth"
-                               class="form-control"
-                               max="@DateTime.Today.AddYears(-18).ToString("yyyy-MM-dd")"
-                               required />
+                        <label asp-for="DateOfBirth" class="form-label">Date of Birth <span class="required-mark">*</span></label>
+                        <input asp-for="DateOfBirth" type="date" class="form-control" max="@DateTime.Today.AddYears(-18).ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
                     </div>
-
-                    <!-- Gender -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Gender <span class="required-mark">*</span>
-                        </label>
-                        <select name="Gender"
-                                id="DoctorGender"
-                                class="form-select"
-                                required>
-                            <option value="">Select Gender</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
-                        </select>
+                        <label asp-for="GenderId" class="form-label">Gender <span class="required-mark">*</span></label>
+                        <select asp-for="GenderId" class="form-select searchable-dropdown" data-dropdown-url="/LookUp/GetGenders" data-default="Select"></select>
+                        <span asp-validation-for="GenderId" class="text-danger small"></span>
                     </div>
-
-                    <!-- Biography -->
                     <div class="col-12">
-                        <label class="form-label">
-                            Biography <span class="required-mark">*</span>
-                        </label>
-                        <textarea name="Biography"
-                                  id="Biography"
-                                  class="form-control"
-                                  rows="4"
-                                  maxlength="4000"
-                                  required></textarea>
+                        <label asp-for="Biography" class="form-label">Biography <span class="required-mark">*</span></label>
+                        <textarea asp-for="Biography" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Biography" class="text-danger small"></span>
                     </div>
-
                 </div>
             </div>
-
-
-            <!-- Patient Fields -->
-            <div id="patientFields"
-                 class="role-specific-fields d-none">
-
-                <h5>
-                    <i class="bi bi-person-heart me-2"></i>
-                    Patient Information
-                </h5>
-
+            <div id="patientFields" class="role-specific-fields d-none">
+                <h5><i class="bi bi-person-heart me-2"></i>Patient Information</h5>
                 <div class="row g-4">
-
-                    <!-- Date of Birth -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Date of Birth <span class="required-mark">*</span>
-                        </label>
-                        <input type="date"
-                               name="PatientDateOfBirth"
-                               id="PatientDateOfBirth"
-                               class="form-control"
-                               max="@DateTime.Today.ToString("yyyy-MM-dd")"
-                               required />
+                        <label asp-for="PatientDateOfBirth" class="form-label">Date of Birth <span class="required-mark">*</span></label>
+                        <input asp-for="PatientDateOfBirth" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="PatientDateOfBirth" class="text-danger small"></span>
                     </div>
-
-                    <!-- Gender -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Gender <span class="required-mark">*</span>
-                        </label>
-                        <select name="PatientGender"
-                                id="PatientGender"
-                                class="form-select"
-                                required>
-                            <option value="">Select Gender</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
-                        </select>
+                        <label asp-for="PatientGenderId" class="form-label">Gender <span class="required-mark">*</span></label>
+                        <select asp-for="PatientGenderId" class="form-select searchable-dropdown" data-dropdown-url="/LookUp/GetGenders" data-default="Select"></select>
+                        <span asp-validation-for="PatientGenderId" class="text-danger small"></span>
                     </div>
-
-                    <!-- Blood Group -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Blood Group <span class="required-mark">*</span>
-                        </label>
-                        <select name="BloodGroup"
-                                id="BloodGroup"
-                                class="form-select"
-                                required>
-                            <option value="">Select Blood Group</option>
-                            <option value="A+">A+</option>
-                            <option value="A-">A-</option>
-                            <option value="B+">B+</option>
-                            <option value="B-">B-</option>
-                            <option value="AB+">AB+</option>
-                            <option value="AB-">AB-</option>
-                            <option value="O+">O+</option>
-                            <option value="O-">O-</option>
-                            <option value="Unknown">Unknown</option>
-                        </select>
+                        <label asp-for="BloodGroupId" class="form-label">Blood Group <span class="required-mark">*</span></label>
+                        <select asp-for="BloodGroupId" class="form-select searchable-dropdown" data-dropdown-url="/LookUp/GetBloodGroups" data-default="Select"></select>
+                        <span asp-validation-for="BloodGroupId" class="text-danger small"></span>
                     </div>
-
-                    <!-- Address -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Address <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="Address"
-                               id="PatientAddress"
-                               class="form-control"
-                               maxlength="1000"
-                               required />
+                        <label asp-for="Address" class="form-label">Address <span class="required-mark">*</span></label>
+                        <input asp-for="Address" type="text" class="form-control" />
+                        <span asp-validation-for="Address" class="text-danger small"></span>
                     </div>
-
-                    <!-- City -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            City <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="City"
-                               id="PatientCity"
-                               class="form-control"
-                               maxlength="200"
-                               required />
+                        <label asp-for="Country" class="form-label">Country <span class="required-mark">*</span></label>
+                        <input asp-for="Country" type="text" class="form-control" />
+                        <span asp-validation-for="Country" class="text-danger small"></span>
                     </div>
-
-                    <!-- State -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            State <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="State"
-                               id="PatientState"
-                               class="form-control"
-                               maxlength="200"
-                               required />
+                        <label asp-for="StateId" class="form-label">State <span class="required-mark">*</span></label>
+                        <select asp-for="StateId" class="form-select"></select>
+                        <span asp-validation-for="StateId" class="text-danger small"></span>
                     </div>
-
-                    <!-- Country -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Country <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="Country"
-                               id="PatientCountry"
-                               class="form-control"
-                               maxlength="200"
-                               required />
+                        <label asp-for="DistrictId" class="form-label">District <span class="required-mark">*</span></label>
+                        <select asp-for="DistrictId" class="form-select"></select>
+                        <span asp-validation-for="DistrictId" class="text-danger small"></span>
                     </div>
-
-                    <!-- Postal Code -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Postal Code <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="PostalCode"
-                               id="PatientPostalCode"
-                               class="form-control"
-                               maxlength="40"
-                               required />
+                        <label asp-for="CityId" class="form-label">City <span class="required-mark">*</span></label>
+                        <select asp-for="CityId" class="form-select"></select>
+                        <span asp-validation-for="CityId" class="text-danger small"></span>
                     </div>
-
-                    <!-- Emergency Contact Name -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Emergency Contact Name <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="EmergencyContactName"
-                               id="EmergencyContactName"
-                               class="form-control"
-                               maxlength="300"
-                               required />
+                        <label asp-for="PostalCode" class="form-label">Postal Code <span class="required-mark">*</span></label>
+                        <input asp-for="PostalCode" type="text" class="form-control" />
+                        <span asp-validation-for="PostalCode" class="text-danger small"></span>
                     </div>
-
-                    <!-- Emergency Contact Number -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Emergency Contact Number <span class="required-mark">*</span>
-                        </label>
-                        <input type="tel"
-                               name="EmergencyContactNumber"
-                               id="EmergencyContactNumber"
-                               class="form-control"
-                               maxlength="40"
-                               required />
+                        <label asp-for="EmergencyContactName" class="form-label">Emergency Contact Name <span class="required-mark">*</span></label>
+                        <input asp-for="EmergencyContactName" type="text" class="form-control" />
+                        <span asp-validation-for="EmergencyContactName" class="text-danger small"></span>
                     </div>
-
-                    <!-- Emergency Contact Relation -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Emergency Contact Relation <span class="required-mark">*</span>
-                        </label>
-                        <input type="text"
-                               name="EmergencyContactRelation"
-                               id="EmergencyContactRelation"
-                               class="form-control"
-                               maxlength="100"
-                               required />
+                        <label asp-for="EmergencyContactNumber" class="form-label">Emergency Contact Number <span class="required-mark">*</span></label>
+                        <input asp-for="EmergencyContactNumber" type="tel" class="form-control" />
+                        <span asp-validation-for="EmergencyContactNumber" class="text-danger small"></span>
                     </div>
-
-                    <!-- Marital Status -->
                     <div class="col-md-6">
-                        <label class="form-label">
-                            Marital Status <span class="required-mark">*</span>
-                        </label>
-                        <select name="MaritalStatus"
-                                id="MaritalStatus"
-                                class="form-select"
-                                required>
-                            <option value="">Select Marital Status</option>
-                            <option value="Single">Single</option>
-                            <option value="Married">Married</option>
-                            <option value="Divorced">Divorced</option>
-                            <option value="Widowed">Widowed</option>
-                        </select>
+                        <label asp-for="EmergencyContactRelation" class="form-label">Emergency Contact Relation <span class="required-mark">*</span></label>
+                        <input asp-for="EmergencyContactRelation" type="text" class="form-control" />
+                        <span asp-validation-for="EmergencyContactRelation" class="text-danger small"></span>
                     </div>
-
-                    <!-- Allergies -->
+                    <div class="col-md-6">
+                        <label asp-for="MaritalStatusId" class="form-label">Marital Status <span class="required-mark">*</span></label>
+                        <select asp-for="MaritalStatusId" class="form-select searchable-dropdown" data-dropdown-url="/LookUp/GetMaritalStatus" data-default="Select"></select>
+                        <span asp-validation-for="MaritalStatusId" class="text-danger small"></span>
+                    </div>
                     <div class="col-12">
-                        <label class="form-label">
-                            Allergies <span class="required-mark">*</span>
-                        </label>
-                        <textarea name="Allergies"
-                                  id="PatientAllergies"
-                                  class="form-control"
-                                  rows="3"
-                                  maxlength="1000"
-                                  placeholder="Enter allergies, or type None if there are no known allergies."
-                                  required></textarea>
+                        <label asp-for="Allergies" class="form-label">Allergies <span class="required-mark">*</span></label>
+                        <textarea asp-for="Allergies" class="form-control" rows="3" placeholder="Type None if there are no known allergies."></textarea>
+                        <span asp-validation-for="Allergies" class="text-danger small"></span>
                     </div>
-
                 </div>
             </div>
-
-            <!-- Receptionist Fields -->
-            <div id="receptionistFields"
-                 class="role-specific-fields d-none">
-
-                <h5>
-                    <i class="bi bi-person-workspace me-2"></i>
-                    Receptionist Information
-                </h5>
-
-                <div class="row g-4">
-
-                    <!-- Add Receptionist-specific fields here
-                         after confirming the Receptionist profile table. -->
-
-                </div>
-
-            </div>
-
-            <!-- Form Actions -->
+            <div id="receptionistFields" class="role-specific-fields d-none"></div>
             <div class="role-form-actions">
-
-                <button type="button"
-                        class="btn btn-role-secondary"
-                        onclick="closePopup()">
-                    Cancel
-                </button>
-
-                <button type="submit"
-                        id="userInviteBtn"
-                        class="btn btn-role-primary">
-                    <i class="bi bi-send me-1"></i>
-                    Send Invitation
-                </button>
-
+                <button type="button" class="btn btn-role-secondary" onclick="closePopup()">Cancel</button>
+                <button type="submit" id="userInviteBtn" class="btn btn-role-primary"><i class="bi bi-send me-1"></i>Send Invitation</button>
             </div>
         </form>
     </div>
 </div>
-

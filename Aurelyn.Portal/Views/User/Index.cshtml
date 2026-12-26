@@ -15,7 +15,7 @@
 
     <a class="lm-btn-primary"
        onclick="loadPopup('@Url.Action("LoadInviteConfirm", "User")', 'Create User', 'md'); return false;">
-        <i class="bi bi-plus-lg"></i> Add User
+        Invite
     </a>
 </div>
 
@@ -45,4 +45,8 @@
 
 @section Scripts {
     <script src="~/js/user/index.js" asp-append-version="true"></script>
+    <script src="~/js/user/invite.js" asp-append-version="true"></script>
+    <script src="~/js/user/profile.js" asp-append-version="true"></script>
+    <script src="~/js/user/reject.js" asp-append-version="true"></script>
+    <script src="~/js/user/approve.js" asp-append-version="true"></script>
 }
