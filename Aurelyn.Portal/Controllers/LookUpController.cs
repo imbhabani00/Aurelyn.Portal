@@ -13,7 +13,7 @@ namespace Aurelyn.Portal.Controllers
         #endregion
 
         #region Constructor
-        public LookUpController(ILogger<LookUpController> logger , ILookUpService lookUpService)
+        public LookUpController(ILogger<LookUpController> logger, ILookUpService lookUpService)
         {
             _logger = logger;
             _lookUpService = lookUpService;
@@ -114,6 +114,26 @@ namespace Aurelyn.Portal.Controllers
             }
             return new ObjectResult(result);
         }
+        #endregion
+
+        #region GetLocations
+
+        public async Task<IActionResult> GetLocations()
+        {
+            var result = new LookUpListViewModel();
+
+            try
+            {
+                result = await _lookUpService.GetLocationsAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LookUpController.GetLocations error");
+            }
+
+            return new ObjectResult(result);
+        }
+
         #endregion
     }
 }

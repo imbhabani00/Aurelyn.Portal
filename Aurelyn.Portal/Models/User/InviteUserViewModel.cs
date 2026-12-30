@@ -97,9 +97,21 @@ namespace Aurelyn.Portal.Models.User
 
     public class CompleteInvitationViewModel
     {
-        public string Token { get; set; }
+        [Required]
+        public string Token { get; set; } = string.Empty;
+
         public int TenantId { get; set; }
-        public string Password { get; set; }
+
+        [Required(ErrorMessage = "Password is required")]
+        [DataType(DataType.Password)]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$",
+            ErrorMessage = "Use 8-72 characters with upper case, lower case, a number and a special character")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Confirm your password")]
+        [DataType(DataType.Password)]
+        [Compare(nameof(Password), ErrorMessage = "Passwords do not match")]
+        public string ConfirmPassword { get; set; } = string.Empty;
     }
 
     public class ProfileCompletionViewModel

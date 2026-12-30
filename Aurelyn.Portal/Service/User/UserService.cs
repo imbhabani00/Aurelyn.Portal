@@ -23,8 +23,6 @@ namespace Aurelyn.Portal.Service.User
         Task<ProfileCompletionViewModel?> GetProfileCompletionAsync();
         Task<UsersViewModelList> GetUsersAsync(UserSortWithPageParameters userSortWithPageParameters);
         Task<UserVerification> GetUserProfileForVerificationAsync(int userId);
-        Task<ApiResponse> ApproveProfileAsync(int userId);
-        Task<ApiResponse> RejectProfileAsync(int userId, string reason);
     }
     #endregion
 
@@ -385,97 +383,6 @@ namespace Aurelyn.Portal.Service.User
                     "GetUserProfileForVerificationAsync error. UserId: {UserId}", userId);
 
                 return null;
-            }
-        }
-        #endregion
-
-        #region ApproveProfileAsync
-        public async Task<ApiResponse> ApproveProfileAsync(int userId)
-        {
-            try
-            {
-                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/approve-profile";
-
-                var payload = new
-                {
-                    UserId = userId
-                };
-
-                var response = await DoHttpPost(endpoint, payload, useAuth: true);
-
-                if (response == null)
-                {
-                    return new ApiResponse
-                    {
-                        Status = false,
-                        Message = "Unable to reach the server."
-                    };
-                }
-
-                var content = await response.Content.ReadAsStringAsync();
-
-                return JsonConvert.DeserializeObject<ApiResponse>(content)
-                       ?? new ApiResponse
-                       {
-                           Status = false,
-                           Message = "Invalid server response."
-                       };
-            }
-            catch (Exception ex)
-            {
-                Log.Logger.Error(ex, "ApproveProfileAsync error. UserId: {UserId}", userId);
-
-                return new ApiResponse
-                {
-                    Status = false,
-                    Message = "An error occurred. Please try again."
-                };
-            }
-        }
-        #endregion
-
-        #region RejectProfileAsync
-        public async Task<ApiResponse> RejectProfileAsync(int userId, string reason)
-        {
-            try
-            {
-                var endpoint = $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/reject-profile";
-
-                var payload = new
-                {
-                    UserId = userId,
-                    Reason = reason
-                };
-
-                var response = await DoHttpPost(endpoint, payload, useAuth: true);
-
-                if (response == null)
-                {
-                    return new ApiResponse
-                    {
-                        Status = false,
-                        Message = "Unable to reach the server."
-                    };
-                }
-
-                var content = await response.Content.ReadAsStringAsync();
-
-                return JsonConvert.DeserializeObject<ApiResponse>(content)
-                       ?? new ApiResponse
-                       {
-                           Status = false,
-                           Message = "Invalid server response."
-                       };
-            }
-            catch (Exception ex)
-            {
-                Log.Logger.Error(ex, "RejectProfileAsync error. UserId: {UserId}", userId);
-
-                return new ApiResponse
-                {
-                    Status = false,
-                    Message = "An error occurred. Please try again."
-                };
             }
         }
         #endregion

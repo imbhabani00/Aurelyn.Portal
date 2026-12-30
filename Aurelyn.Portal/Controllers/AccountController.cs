@@ -6,6 +6,7 @@ using Aurelyn.Portal.Models.Otp;
 using Aurelyn.Portal.Models.User;
 using Aurelyn.Portal.Service.Account;
 using Aurelyn.Portal.Service.User;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using ShopEase.WebApp.Helpers;
@@ -411,6 +412,40 @@ namespace Aurelyn.App.Controllers
         {
             HttpContext.Session.Remove(PendingOtpIdKey);
             HttpContext.Session.Remove(PendingEmailKey);
+        }
+        #endregion
+
+        #region AcceptInvitation
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> AcceptInvitation(string token, int tenantId)
+        {
+            if (string.IsNullOrWhiteSpace(token) || tenantId <= 0)
+                return Redirect(RouteConstants.Login);
+
+            var result = await _accountService.GetInvitationDetailsAsync(token, tenantId);
+
+            ViewBag.Error = result?.Status == true ? null : result?.Message ?? "Invalid or expired invitation.";
+
+            return View(new CompleteInvitationViewModel { Token = token, TenantId = tenantId });
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AcceptInvitation(CompleteInvitationViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.Password) || model.Password != model.ConfirmPassword)
+                return new ObjectResult(new ApiResponse { Status = false, Message = "Passwords do not match." });
+
+            var result = await _accountService.CompleteInvitationAsync(model);
+
+            return new ObjectResult(new ApiResponse
+            {
+                Status = result?.Status ?? false,
+                Message = result?.Message ?? "Unable to complete the invitation.",
+                ReturnUrl = result?.Status == true ? RouteConstants.Login : null
+            });
         }
         #endregion
     }

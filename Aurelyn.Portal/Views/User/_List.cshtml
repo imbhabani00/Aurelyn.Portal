@@ -112,24 +112,6 @@
                                         <i class="bi bi-trash3 text-danger"></i>
                                     </a>
                                 @* } *@
-
-
-                                @if (data.ProfileVerificationStatus == UserConstants.PendingApproval)
-                                {
-                                    <a class="lm-action"
-                                       title="Preview Profile"
-                                       onclick="loadPopup('@Url.Action("PreviewProfile", "User", new { userId = data.UserId })', 'Preview Profile', 'lg'); return false;">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                }
-                                else if (data.ProfileVerificationStatus == UserConstants.Rejected)
-                                {
-                                    <span class="text-danger">Rejected</span>
-                                }
-                                else if (data.ProfileVerificationStatus == UserConstants.Approved)
-                                {
-                                    <span class="text-success">Approved</span>
-                                }
                             </div>
                         </td>
                     </tr>

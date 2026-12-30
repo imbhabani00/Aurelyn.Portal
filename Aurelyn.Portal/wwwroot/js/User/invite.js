@@ -1,11 +1,38 @@
 ﻿(function initUserInvite() {
 
     const $form = $("#userInviteForm");
+    if (!$form.length) return;
+
+    let locations = [];
 
     function initValidation() {
+        // Make "required" treat 0 (the Select option) as empty
+        if (!$.validator.zeroAsEmpty) {
+            const originalRequired = $.validator.methods.required;
+
+            $.validator.methods.required = function (value, element, param) {
+                if (element.nodeName === "SELECT" && value === "0") return false;
+                return originalRequired.call(this, value, element, param);
+            };
+
+            $.validator.zeroAsEmpty = true;
+        }
+
         $form.removeData("validator").removeData("unobtrusiveValidation");
         $.validator.unobtrusive.parse($form);
         $form.validate().settings.ignore = ":disabled";
+    }
+
+    function initLocationDropdowns() {
+        if (!$.fn.select2) {
+            console.error("Select2 is not loaded.");
+            return;
+        }
+        $form.addClass("position-relative");
+        $("#StateId, #DistrictId, #CityId").select2({
+            width: "100%",
+            dropdownParent: $form
+        });
     }
 
     function showRoleSection() {
@@ -35,18 +62,31 @@
         selectedSection.classList.remove("d-none");
         selectedSection.querySelectorAll("input, select, textarea")
             .forEach(input => input.disabled = false);
+
+        // Keep child dropdowns disabled until the parent is selected
+        if (!$("#StateId").val()) $("#DistrictId").prop("disabled", true);
+        if (!$("#DistrictId").val()) $("#CityId").prop("disabled", true);
     }
 
-    function fillDropdown(selector, url, params) {
+    function fillDropdown(selector, type, parentId) {
         const $select = $(selector).html('<option value="">Select</option>');
-        if (!url) return;
 
-        $.getJSON(url, params)
-            .done(items => items.forEach(x => $select.append(new Option(x.name, x.id))))
-            .fail(() => showError("Unable to load the list. Please try again."));
+        locations
+            .filter(x =>
+                String(x.locationType || x.LocationType).toUpperCase() === type &&
+                (!parentId || Number(x.parentLocationId ?? x.ParentLocationId) === Number(parentId)))
+            .forEach(x => $select.append(new Option(x.name || x.Name, x.id || x.Id)));
+
+        if (type !== "STATE") $select.prop("disabled", !parentId);
+
+        // Refresh the Select2 display
+        $select.trigger("change.select2");
     }
 
-    // Remove handlers left from the last time the popup was opened
+    function validateForm($currentForm) {
+        return $currentForm.valid();
+    }
+
     $(document).off(".invite");
 
     $(document).on("change.invite", "#RoleId", showRoleSection);
@@ -56,21 +96,18 @@
     });
 
     $(document).on("change.invite", "#StateId", function () {
-        const stateId = this.value;
-        fillDropdown("#DistrictId", stateId && "/LookUp/GetDistricts", { stateId });
-        fillDropdown("#CityId");
+        fillDropdown("#DistrictId", "DISTRICT", this.value);
+        fillDropdown("#CityId", "CITY");
     });
 
     $(document).on("change.invite", "#DistrictId", function () {
-        const districtId = this.value;
-        fillDropdown("#CityId", districtId && "/LookUp/GetCities", { districtId });
+        fillDropdown("#CityId", "CITY", this.value);
     });
 
     $(document).on("submit.invite", "#userInviteForm", function (e) {
         e.preventDefault();
 
-        const $currentForm = $(this);
-        if (!$currentForm.valid()) return;
+        if (!validateForm($(this))) return;
 
         const button = $("#userInviteBtn");
         setButtonLoading(button, true, "Sending...");
@@ -100,8 +137,13 @@
     });
 
     initValidation();
+    initLocationDropdowns();
     showRoleSection();
-    fillDropdown("#StateId", "/LookUp/GetStates");
-    fillDropdown("#DistrictId");
-    fillDropdown("#CityId");
+
+    $.getJSON("/LookUp/GetLocations")
+        .done(response => {
+            locations = response.lookUps || response.LookUps || [];
+            fillDropdown("#StateId", "STATE");
+        })
+        .fail(() => showError("Unable to load locations."));
 })();

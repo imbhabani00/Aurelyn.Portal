@@ -17,6 +17,7 @@ namespace Aurelyn.Portal.Service.LookUp
         Task<LookUpListViewModel> GetGendersAsync();
         Task<LookUpListViewModel> GetMaritalStatusAsync();
         Task<LookUpListViewModel> GetBloodGroupsAsync();
+        Task<LookUpListViewModel> GetLocationsAsync();
     }
     #endregion
 
@@ -224,6 +225,38 @@ namespace Aurelyn.Portal.Service.LookUp
             catch (Exception ex)
             {
                 Log.Logger.Error("GetMaritalStatusAsync: error occured in lookupservice. Message: {Msg}");
+            }
+            return lookupList;
+        }
+        #endregion
+
+        #region GetLocationsAsync
+        public async Task<LookUpListViewModel> GetLocationsAsync()
+        {
+            var lookupList = new LookUpListViewModel();
+            try
+            {
+                var queryBuilder = new StringBuilder();
+                queryBuilder.Append($"{AurelynApiUrl}/api/v{AurelynApiVersion}/lookup/locations?");
+
+                var endpoint = queryBuilder.ToString();
+                var response = await DoHttpGet(endpoint, useAuth: true);
+                if (response == null)
+                {
+                    return lookupList;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var apiResponse = JsonConvert.DeserializeObject<ApiResponse>(content);
+
+                if (apiResponse is { Status: true, Response: not null })
+                {
+                    lookupList = JsonConvert.DeserializeObject<LookUpListViewModel>(apiResponse.Response.ToString()!);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error("GetLocationsAsync: error occured in lookupservice. Message: {Msg}");
             }
             return lookupList;
         }

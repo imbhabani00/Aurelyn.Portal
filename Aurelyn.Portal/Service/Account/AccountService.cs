@@ -21,6 +21,8 @@ namespace Aurelyn.Portal.Service.Account
         Task<ApiResponse> ResetPasswordAsync(ResetPasswordViewModel model);
         Task<ApiResponse> RefreshTokenAsync(string accessToken, string refreshToken);
         Task LogoutAsync(string? refreshToken);
+        Task<ApiResponse> GetInvitationDetailsAsync(string token, int tenantId);
+        Task<ApiResponse> CompleteInvitationAsync(CompleteInvitationViewModel model);
     }
 
     #endregion
@@ -47,7 +49,6 @@ namespace Aurelyn.Portal.Service.Account
         #endregion
 
         #region LoginAsync
-
         public async Task<ApiResponse> LoginAsync(LoginViewModel model)
         {
             try
@@ -124,7 +125,6 @@ namespace Aurelyn.Portal.Service.Account
         #endregion
 
         #region ResendOtpAsync
-
         public async Task<ApiResponse> ResendOtpAsync(long otpId)
         {
             try
@@ -290,9 +290,7 @@ namespace Aurelyn.Portal.Service.Account
         #endregion
 
         #region RefreshTokenAsync
-
-        public async Task<ApiResponse> RefreshTokenAsync(
-            string accessToken, string refreshToken)
+        public async Task<ApiResponse> RefreshTokenAsync(string accessToken, string refreshToken)
         {
             try
             {
@@ -328,7 +326,6 @@ namespace Aurelyn.Portal.Service.Account
         #endregion
 
         #region LogoutAsync
-
         public async Task LogoutAsync(string? refreshToken)
         {
             if (string.IsNullOrEmpty(refreshToken))
@@ -355,6 +352,62 @@ namespace Aurelyn.Portal.Service.Account
             }
         }
 
+        #endregion
+
+        #region GetInvitationDetailsAsync
+        public async Task<ApiResponse> GetInvitationDetailsAsync(string token, int tenantId)
+        {
+            try
+            {
+                var endpoint =
+                    $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/invitation-details" +
+                    $"?token={Uri.EscapeDataString(token)}&tenantId={tenantId}";
+
+                var response = await DoHttpGet(endpoint, useAuth: false);
+                if (response == null)
+                    return new ApiResponse { Status = false, Message = "Unable to reach the server." };
+
+                var content = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<ApiResponse>(content)
+                    ?? new ApiResponse { Status = false, Message = "No response from server" };
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "GetInvitationDetailsAsync error");
+                return new ApiResponse { Status = false, Message = "Error occurred" };
+            }
+        }
+        #endregion
+
+        #region CompleteInvitationAsync
+        public async Task<ApiResponse> CompleteInvitationAsync(CompleteInvitationViewModel model)
+        {
+            try
+            {
+                var endpoint =
+                    $"{AurelynApiUrl}/api/v{AurelynApiVersion}/user/complete-invitation";
+
+                var payload = new
+                {
+                    Token = model.Token,
+                    TenantId = model.TenantId,
+                    Password = model.Password
+                };
+
+                var response = await DoHttpPost(endpoint, payload, useAuth: false);
+                if (response == null)
+                    return new ApiResponse { Status = false, Message = "Unable to reach the server." };
+
+                var content = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<ApiResponse>(content)
+                    ?? new ApiResponse { Status = false, Message = "No response from server" };
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(ex, "CompleteInvitationAsync error");
+                return new ApiResponse { Status = false, Message = "Error occurred" };
+            }
+        }
         #endregion
     }
 }

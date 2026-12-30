@@ -1,0 +1,280 @@
+﻿@model Aurelyn.Portal.Models.User.CompleteInvitationViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accept invitation - Aurelyn Care</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background: #0b1020;
+            color: #cbd5e1;
+            font-family: "Segoe UI", system-ui, sans-serif;
+        }
+
+        main {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 22px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+            .brand small {
+                display: block;
+                margin-top: 4px;
+                color: #94a3b8;
+                font-size: 13px;
+                font-weight: 400;
+            }
+
+        .card {
+            background: #171e32;
+            border: 1px solid #30394f;
+            border-top: 4px solid #7168e8;
+            border-radius: 14px;
+            padding: 30px 28px;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            color: #fff;
+            font-size: 24px;
+        }
+
+        .intro {
+            margin: 0 0 24px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        input[type=password], input[type=text] {
+            width: 100%;
+            min-height: 45px;
+            padding: 10px 64px 10px 14px;
+            background: #202940;
+            border: 1px solid #38445f;
+            border-radius: 8px;
+            color: #fff;
+            font: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #7771ed;
+            box-shadow: 0 0 0 3px rgba(119,113,237,.25);
+        }
+
+        .toggle {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: 0;
+            color: #aaa0ff;
+            padding: 6px 8px;
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .rules {
+            list-style: none;
+            margin: 0 0 18px;
+            padding: 0;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+            .rules li {
+                margin-bottom: 5px;
+            }
+
+                .rules li::before {
+                    content: "○";
+                    margin-right: 8px;
+                }
+
+                .rules li.ok {
+                    color: #4ade80;
+                }
+
+                    .rules li.ok::before {
+                        content: "✓";
+                    }
+
+        #message {
+            min-height: 20px;
+            margin-bottom: 10px;
+            color: #f87171;
+            font-size: 14px;
+        }
+
+        .submit {
+            width: 100%;
+            padding: 12px;
+            background: #7168e8;
+            border: 0;
+            border-radius: 8px;
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .submit:hover {
+                background: #5e55d5;
+            }
+
+            .submit:disabled {
+                opacity: .6;
+                cursor: wait;
+            }
+
+        button:focus-visible, a:focus-visible {
+            outline: 2px solid #aaa0ff;
+            outline-offset: 2px;
+        }
+
+        a {
+            color: #aaa0ff;
+        }
+
+        @@media (max-width: 480px) {
+            .card {
+                padding: 22px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="brand">Aurelyn Care<small>Your health, our priority</small></div>
+
+        <div class="card">
+            @if (ViewBag.Error != null)
+            {
+                <h1>This invitation can’t be used</h1>
+                <p class="intro">@ViewBag.Error</p>
+                <p>Ask your administrator to send a new invitation, or <a href="/Account/Login">go to sign in</a>.</p>
+            }
+            else
+            {
+                <h1>Set your password</h1>
+                <p class="intro">Create a password to activate your account.</p>
+
+                <form id="acceptForm" asp-controller="Account" asp-action="AcceptInvitation" method="post">
+                    <input type="hidden" asp-for="Token" />
+                    <input type="hidden" asp-for="TenantId" />
+
+                    <div class="field">
+                        <label asp-for="Password">Password</label>
+                        <div class="input-wrap">
+                            <input asp-for="Password" type="password" autocomplete="new-password" maxlength="72" required />
+                            <button type="button" class="toggle" data-target="Password">Show</button>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="ConfirmPassword">Confirm password</label>
+                        <div class="input-wrap">
+                            <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" maxlength="72" required />
+                            <button type="button" class="toggle" data-target="ConfirmPassword">Show</button>
+                        </div>
+                    </div>
+
+                    <ul class="rules">
+                        <li id="rLength">At least 8 characters</li>
+                        <li id="rCase">Upper and lower case letters</li>
+                        <li id="rNumber">A number</li>
+                        <li id="rSpecial">A special character</li>
+                        <li id="rMatch">Passwords match</li>
+                    </ul>
+
+                    <div id="message" role="alert"></div>
+                    <button type="submit" class="submit">Activate account</button>
+                </form>
+            }
+        </div>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+        function checkRules() {
+            const p = $("#Password").val() || "";
+            const rules = {
+                rLength: p.length >= 8,
+                rCase: /[a-z]/.test(p) && /[A-Z]/.test(p),
+                rNumber: /\d/.test(p),
+                rSpecial: /[^A-Za-z0-9]/.test(p),
+                rMatch: p !== "" && p === $("#ConfirmPassword").val()
+            };
+            $.each(rules, (id, ok) => $("#" + id).toggleClass("ok", ok));
+            return Object.values(rules).every(Boolean);
+        }
+
+        $("#Password, #ConfirmPassword").on("input", checkRules);
+
+        $(".toggle").on("click", function () {
+            const input = document.getElementById(this.dataset.target);
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            this.textContent = show ? "Hide" : "Show";
+        });
+
+        $("#acceptForm").on("submit", function (e) {
+            e.preventDefault();
+
+            if (!checkRules()) {
+                $("#message").text("Complete all the password requirements above.");
+                return;
+            }
+
+            const $button = $(".submit").prop("disabled", true).text("Activating…");
+            $("#message").text("");
+
+            function reset(message) {
+                $("#message").text(message);
+                $button.prop("disabled", false).text("Activate account");
+            }
+
+            $.post(this.action, $(this).serialize())
+                .done(r => r.status ? location.href = r.returnUrl : reset(r.message))
+                .fail(() => reset("Unable to activate your account. Please try again."));
+        });
+    </script>
+</body>
+</html>

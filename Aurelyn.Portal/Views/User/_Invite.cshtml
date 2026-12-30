@@ -140,6 +140,16 @@
             align-items: flex-start;
         }
     }
+
+    /* Closed boxes stay low */
+    .role-form-card .select2-container {
+        z-index: 1 !important;
+    }
+
+    /* The open list stays above them */
+    .role-form-card .select2-container--open {
+        z-index: 99999 !important;
+}
 </style>
 
 <div class="role-create-container">
@@ -259,20 +269,35 @@
                         <span asp-validation-for="Country" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="StateId" class="form-label">State <span class="required-mark">*</span></label>
-                        <select asp-for="StateId" class="form-select"></select>
+                        <label asp-for="StateId" class="form-label">
+                            State <span class="required-mark">*</span>
+                        </label>
+                        <select asp-for="StateId" class="form-select">
+                            <option value="">Select State</option>
+                        </select>
                         <span asp-validation-for="StateId" class="text-danger small"></span>
                     </div>
+
                     <div class="col-md-6">
-                        <label asp-for="DistrictId" class="form-label">District <span class="required-mark">*</span></label>
-                        <select asp-for="DistrictId" class="form-select"></select>
+                        <label asp-for="DistrictId" class="form-label">
+                            District <span class="required-mark">*</span>
+                        </label>
+                        <select asp-for="DistrictId" class="form-select" disabled>
+                            <option value="">Select District</option>
+                        </select>
                         <span asp-validation-for="DistrictId" class="text-danger small"></span>
                     </div>
+
                     <div class="col-md-6">
-                        <label asp-for="CityId" class="form-label">City <span class="required-mark">*</span></label>
-                        <select asp-for="CityId" class="form-select"></select>
+                        <label asp-for="CityId" class="form-label">
+                            City <span class="required-mark">*</span>
+                        </label>
+                        <select asp-for="CityId" class="form-select" disabled>
+                            <option value="">Select City</option>
+                        </select>
                         <span asp-validation-for="CityId" class="text-danger small"></span>
                     </div>
+
                     <div class="col-md-6">
                         <label asp-for="PostalCode" class="form-label">Postal Code <span class="required-mark">*</span></label>
                         <input asp-for="PostalCode" type="text" class="form-control" />
@@ -313,3 +338,5 @@
         </form>
     </div>
 </div>
+
+<script src="~/js/user/invite.js" asp-append-version="true"></script>

@@ -16,5 +16,6 @@
         public const string NotFound = "/Error/NotFound";
         public const string ServerError = "/Error/ServerError";
         public const string ResendOtp = "/Account/ResendOtp";
+        public const string AcceptInvitation = "/Account/AcceptInvitation";
     }
 }
